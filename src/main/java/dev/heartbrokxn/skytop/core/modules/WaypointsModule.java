@@ -29,7 +29,7 @@ public final class WaypointsModule extends Module {
             "Show the distance in blocks next to each waypoint.", true));
 
     public WaypointsModule() {
-        super("waypoints", "Waypoints", "Personal waypoints with a compass arrow.", Category.SKYBLOCK, true);
+        super("waypoints", "Waypoints", "Personal waypoints with a compass arrow.", Category.SKYBLOCK, false);
         store.setChangeListener(this::requestSave);
     }
 

@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 rem ----------------------------------------------------------------------------
-rem  Skytop 1.1-beta - build script for Windows
+rem  Skytop 1.2-beta - build script for Windows
 rem  Usage:  build.bat            (build + tests + security scan + checksums)
 rem          build.bat test       (only the tests and the security scan)
 rem          build.bat clean      (remove build output)
-rem  Needs a JDK 25 (not only a JRE). Output: build\libs\skytop-1.1-beta.jar
+rem  Needs a JDK 25 (not only a JRE). Output: build\libs\skytop-1.2-beta.jar
 rem ----------------------------------------------------------------------------
 cd /d "%~dp0"
 
@@ -62,7 +62,7 @@ if errorlevel 1 (
 
 echo.
 echo [Skytop] BUILD OK
-echo          Jar:       build\libs\skytop-1.1-beta.jar
+echo          Jar:       build\libs\skytop-1.2-beta.jar
 echo          Checksums: build\libs\SHA256SUMS.txt
 echo          Next: copy the jar into your .minecraft\mods folder (see docs\BUILD_AND_TEST.md).
 exit /b 0

@@ -9,16 +9,16 @@
 ```
 build.bat
 ```
-O jar sai em `build\libs\skytop-1.1-beta.jar`. Linux/macOS: `./build.sh`.
+O jar sai em `build\libs\skytop-1.2-beta.jar`. Linux/macOS: `./build.sh`.
 Passos equivalentes: `gradlew.bat build`. O build roda os testes do core e o `SecurityScan`.
 
 ## Instalar
 1. Instale o Fabric Loader para 26.2 pelo instalador oficial.
-2. Copie `fabric-api-0.161.1+26.2.jar` e `skytop-1.1-beta.jar` para `%APPDATA%\.minecraft\mods`.
+2. Copie `fabric-api-0.161.1+26.2.jar` e `skytop-1.2-beta.jar` para `%APPDATA%\.minecraft\mods`.
 3. Inicie o perfil Fabric.
 
 ## Checklist de teste em jogo
-1. O jogo abre sem crash; o log mostra "Skytop 1.1-beta".
+1. O jogo abre sem crash; o log mostra "Skytop 1.2-beta".
 2. `/skytop` mostra a ajuda; `/skytop gui` abre o menu; rolar a lista, clicar nos módulos, ajustar valores.
 3. `/skytop hud edit`: arrastar elementos, escala, salvar/trocar/excluir layout; ESC salva e sai.
 4. Tecla de atalho (Controles > Skytop) abre o menu.

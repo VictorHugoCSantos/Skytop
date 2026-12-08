@@ -1,6 +1,6 @@
 name: release
 
-# Publishes a GitHub release when a tag like v1.1-beta is pushed.
+# Publishes a GitHub release when a tag like v1.2-beta is pushed.
 # The jar is built from the tagged commit, checksummed, and given a GitHub build-provenance attestation
 # (signed by GitHub's Sigstore-based infrastructure). Attestations need a public repository or a plan that supports them.
 on:

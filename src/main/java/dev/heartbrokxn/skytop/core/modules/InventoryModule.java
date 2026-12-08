@@ -22,7 +22,7 @@ public final class InventoryModule extends Module {
     private long lastWarning;
 
     public InventoryModule() {
-        super("invwarn", "Inventory warning", "Warns when your inventory is nearly full.", Category.NOTIFICATIONS, true);
+        super("invwarn", "Inventory warning", "Warns when your inventory is nearly full.", Category.NOTIFICATIONS, false);
     }
 
     @Override

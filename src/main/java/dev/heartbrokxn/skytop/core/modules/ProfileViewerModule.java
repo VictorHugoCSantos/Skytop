@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Backs {@code /pv <player>}. Skytop 1.1-beta does not download SkyBlock profile data itself, because
+ * Backs {@code /pv <player>}. Skytop 1.2-beta does not download SkyBlock profile data itself, because
  * Hypixel's profile API needs a personal API key that Skytop does not ask for or store. Instead the
  * command prints a clickable link to a public profile website; nothing is fetched until the player
  * clicks it, and the click opens the player's own browser.
@@ -30,7 +30,7 @@ public final class ProfileViewerModule extends Module {
 
     public ProfileViewerModule() {
         super("profileviewer", "Profile viewer", "/pv <player> opens a public profile page.",
-                Category.SKYBLOCK, true);
+                Category.SKYBLOCK, false);
     }
 
     public static boolean isValidUsername(String name) {

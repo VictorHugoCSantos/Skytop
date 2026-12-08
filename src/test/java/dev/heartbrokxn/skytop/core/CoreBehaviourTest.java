@@ -67,6 +67,7 @@ public class CoreBehaviourTest {
         }
         assertFalse(boom.isEnabled());
         // another module still reacts
+        core.modules().setEnabled("alerts", true);
         core.alerts().keywords.add("hello");
         core.events().post(new Events.ChatEvent("well hello there", false));
         assertEquals(1, core.notifications().history().size() - countErrors(core));
@@ -81,6 +82,9 @@ public class CoreBehaviourTest {
     @Test
     public void disabledModuleHoldsNoSubscriptions() {
         SkytopCore core = newCore(new FakePlatform());
+        assertFalse("fresh install: nothing subscribes to chat", core.events().hasSubscribers(Events.ChatEvent.class));
+        core.modules().setEnabled("slayer", true);
+        core.modules().setEnabled("alerts", true);
         assertTrue(core.events().hasSubscribers(Events.ChatEvent.class));
         core.modules().setEnabled("slayer", false);
         core.modules().setEnabled("alerts", false);
@@ -101,6 +105,7 @@ public class CoreBehaviourTest {
         FakePlatform p = new FakePlatform();
         p.host = Optional.of("play.example.org");
         SkytopCore core = newCore(p);
+        core.modules().setEnabled("alerts", true);
         core.alerts().keywords.add("hello");
         core.events().post(new Events.ChatEvent("hello", false));
         assertTrue(core.notifications().history().isEmpty());
@@ -139,12 +144,12 @@ public class CoreBehaviourTest {
     public void resetAllRestoresDefaultsAndKeepsBackup() throws Exception {
         SkytopCore core = newCore(new FakePlatform());
         core.bazaar().tracked.add("ABC");
-        core.modules().setEnabled("alerts", false);
+        core.modules().setEnabled("alerts", true);
         core.saveNow();
         Optional<Path> backup = core.resetAll();
         assertTrue(backup.isPresent());
         assertTrue(core.bazaar().tracked.get().isEmpty());
-        assertTrue(core.alerts().isEnabled());
+        assertFalse("reset returns to the all-off defaults", core.alerts().isEnabled());
         core.shutdown();
     }
 

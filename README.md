@@ -1,10 +1,12 @@
-# Skytop 1.1-beta
+# Skytop 1.2-beta
+
+> Novo na 1.2: todos os módulos opcionais começam **desligados**; `/skytop dashboard`, `/skytop items`, `/skytop mayor`, `/skytop firesale`, `/skytop cache`, `/skytop orders`. Veja `RELEASE_NOTES_1.2-beta.md` e `docs/IMPLEMENTATION_STATUS.md` (feito / incompleto / aguardando dados reais / sem teste).
 
 Utilitário para Hypixel SkyBlock (Fabric, Minecraft 26.2). Autor: Heartbrokxn.
 
 > **Status: beta NÃO TESTADO em jogo.** O código foi escrito sem acesso ao Minecraft 26.2 e
 > às dependências Fabric (o ambiente de desenvolvimento bloqueava esses downloads).
-> A camada `core` (Java puro) compila e tem 37 testes passando; a camada `platform`
+> A camada `core` (Java puro) compila e tem 83 testes passando; a camada `platform`
 > (que toca o Minecraft) foi apenas checada contra stubs de API. **Nenhum .jar é distribuído**:
 > compile localmente (veja `docs/BUILD_AND_TEST.md`).
 

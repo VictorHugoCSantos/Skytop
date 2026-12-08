@@ -22,7 +22,9 @@ import dev.heartbrokxn.skytop.core.skyblock.SlayerTracker;
 import dev.heartbrokxn.skytop.core.skyblock.WaypointStore;
 import dev.heartbrokxn.skytop.core.util.Text;
 import dev.heartbrokxn.skytop.platform.SkytopClient;
+import dev.heartbrokxn.skytop.platform.screen.DashboardScreen;
 import dev.heartbrokxn.skytop.platform.screen.HudEditorScreen;
+import dev.heartbrokxn.skytop.platform.screen.ItemBrowserScreen;
 import dev.heartbrokxn.skytop.platform.screen.MenuScreen;
 import dev.heartbrokxn.skytop.platform.screen.ShortcutScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -115,6 +117,25 @@ public final class SkytopCommands {
                     openNextTick(() -> new MenuScreen(core));
                     return 1;
                 }))
+                .then(ClientCommands.literal("dashboard").executes(ctx -> {
+                    openNextTick(() -> new DashboardScreen(core, null));
+                    return 1;
+                }))
+                .then(ClientCommands.literal("items").executes(ctx -> {
+                    openNextTick(() -> new ItemBrowserScreen(core, null));
+                    return 1;
+                }))
+                .then(ClientCommands.literal("mayor").executes(ctx -> feedLines(ctx, "Mayor", core.mayor().isEnabled(),
+                        "mayor", core.mayor().lines())))
+                .then(ClientCommands.literal("firesale").executes(ctx -> feedLines(ctx, "Fire Sales",
+                        core.fireSale().isEnabled(), "firesale", core.fireSale().lines())))
+                .then(ClientCommands.literal("orders").executes(this::ordersStatus)
+                        .then(ClientCommands.literal("samples").executes(this::ordersSamples))
+                        .then(ClientCommands.literal("clear").executes(ctx -> {
+                            core.bazaarOrders().clearSamples();
+                            return say(ctx, "Recorded Bazaar chat samples deleted.");
+                        })))
+                .then(cacheCommand())
                 .then(ClientCommands.literal("version").executes(ctx -> say(ctx,
                         "Skytop " + SkytopCore.VERSION + " by Heartbrokxn (beta: please report problems).")))
                 .then(ClientCommands.literal("modules").executes(this::listModules))
@@ -137,6 +158,66 @@ public final class SkytopCommands {
                 .then(ClientCommands.literal("security").executes(this::security));
     }
 
+    private int feedLines(CommandContext<FabricClientCommandSource> ctx, String title, boolean enabled, String moduleId,
+                          List<String> lines) {
+        if (!enabled) {
+            return fail(ctx, title + " is off. Turn it on with /skytop module " + moduleId + " on.");
+        }
+        say(ctx, title + ":");
+        for (String l : lines) {
+            plain(ctx, " §8•§r " + l);
+        }
+        return 1;
+    }
+
+    private int ordersStatus(CommandContext<FabricClientCommandSource> ctx) {
+        say(ctx, "Bazaar order detection: " + core.bazaarOrders().statusLine());
+        if (!core.bazaarOrders().isEnabled()) {
+            plain(ctx, " §8•§r module is off (/skytop module bazaarorders on)");
+        }
+        core.bazaarOrders().lastEvent().ifPresent(e -> plain(ctx, " §8•§r last: " + e.kind() + " " + e.itemName()));
+        return 1;
+    }
+
+    private int ordersSamples(CommandContext<FabricClientCommandSource> ctx) {
+        List<String> samples = core.bazaarOrders().samples();
+        say(ctx, samples.size() + " recorded line(s) (stored only on this computer):");
+        int from = Math.max(0, samples.size() - 10);
+        for (int i = from; i < samples.size(); i++) {
+            plain(ctx, " §8•§r §7" + samples.get(i));
+        }
+        return 1;
+    }
+
+    private LiteralArgumentBuilder<FabricClientCommandSource> cacheCommand() {
+        return ClientCommands.literal("cache")
+                .executes(ctx -> {
+                    var list = core.cache().list();
+                    say(ctx, "Cached data (" + core.cache().directory() + "):");
+                    if (list.isEmpty()) {
+                        plain(ctx, " §8•§r nothing stored yet");
+                    }
+                    long now = core.platformNow();
+                    for (var info : list) {
+                        plain(ctx, " §8•§r " + info.name() + " §7" + Text.compactNumber(info.bytes()) + " bytes, "
+                                + Text.duration(Math.max(0, now - info.savedAt())) + " old");
+                    }
+                    return 1;
+                })
+                .then(ClientCommands.literal("refresh").executes(ctx -> {
+                    java.util.concurrent.CompletableFuture.runAsync(() -> {
+                        if (core.itemBrowser().isEnabled() || core.itemValidation().isEnabled()) {
+                            core.items().refreshNow();
+                        }
+                        core.mayor().tick(true);
+                        core.fireSale().tick(true);
+                    });
+                    return say(ctx, "Refreshing data for the modules that are on...");
+                }))
+                .then(ClientCommands.literal("clear").executes(ctx -> say(ctx,
+                        "Deleted " + core.cache().clear() + " cached file(s). They are downloaded again when needed.")));
+    }
+
     private int help(CommandContext<FabricClientCommandSource> ctx) {
         say(ctx, "Skytop " + SkytopCore.VERSION + " commands:");
         String[] lines = {
@@ -145,6 +226,10 @@ public final class SkytopCommands {
                 "/skytop get|set <module> [setting] [value]",
                 "/skytop list <module> <setting> add|remove <value>",
                 "/skytop hud edit|layouts|layout <name>|new <name>|delete <name>|reset [element]|toggle <element>",
+                "/skytop dashboard | items §7- overview page and the item browser",
+                "/skytop mayor | firesale §7- current mayor / Fire Sales (modules must be on)",
+                "/skytop orders [samples|clear] §7- Bazaar order detection status",
+                "/skytop cache [refresh|clear] §7- downloaded data stored on disk",
                 "/skytop bazaar [refresh|price <item>|add <item>|remove <item>|flip ...]",
                 "/skytop slayer [reset]",
                 "/skytop waypoint set <name> [x y z] | remove <name> | list | clear",
@@ -463,6 +548,14 @@ public final class SkytopCommands {
 
     private int bazaarList(CommandContext<FabricClientCommandSource> ctx, boolean add) {
         String item = StringArgumentType.getString(ctx, "item");
+        if (add) {
+            var validation = core.itemValidation();
+            var problem = validation.problem(item, core.bazaar().data());
+            if (problem.isPresent() && validation.rejectUnknown.on()) {
+                return fail(ctx, problem.get());
+            }
+            problem.ifPresent(msg -> plain(ctx, "§e" + msg + " §7(added anyway: rejection is off)"));
+        }
         boolean ok = add ? core.bazaar().tracked.add(item) : core.bazaar().tracked.remove(item);
         if (!ok) {
             return fail(ctx, add ? "Not added: invalid item id, already tracked, or the list is full (12)."

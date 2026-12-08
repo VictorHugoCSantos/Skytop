@@ -17,6 +17,11 @@ public final class CoreModule extends Module {
             "Show Skytop notifications as small pop-ups.", true));
     public final IntSetting toastSeconds = setting(new IntSetting("toastSeconds", "Notification time",
             "How long a pop-up stays visible.", 6, 2, 30, 1, "s"));
+    public final IntSetting itemRefreshHours = setting(new IntSetting("itemRefreshHours", "Item data refresh",
+            "How old the saved item list may get before it is downloaded again (about 4 MB).", 24, 6, 168, 6, "h"));
+    public final BooleanSetting itemAutoUpdate = setting(new BooleanSetting("itemAutoUpdate", "Update item data automatically",
+            "Download the item list in the background when it is outdated. Only used while the item browser or "
+                    + "item validation is on; otherwise nothing is downloaded.", true));
     public final BooleanSetting debug = setting(new BooleanSetting("debug", "Debug logging",
             "Writes extra detail to the game log. Credentials are always redacted.", false));
 

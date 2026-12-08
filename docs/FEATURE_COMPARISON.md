@@ -4,7 +4,7 @@ Os mods de referência (SkyHanni, Skyblocker, SkyBlockAddons-like, etc.) foram e
 de **funcionalidades e licenças**. Nenhum código foi copiado; tudo foi implementado de forma independente.
 Respeite a licença de cada mod original ao usá-los (GPL/LGPL/MIT variam).
 
-| Área | Skytop 1.1-beta | Fora do escopo da beta |
+| Área | Skytop 1.2-beta | Fora do escopo da beta |
 |---|---|---|
 | Bazaar | Preços via API pública, HUD | Alertas de flip avançados |
 | Slayer | Contador/estatísticas de sessão | Detecção avançada de boss |

@@ -69,4 +69,46 @@ final class Ui {
     static boolean inside(double px, double py, int x, int y, int w, int h) {
         return px >= x && px < x + w && py >= y && py < y + h;
     }
+
+    /** Small tooltip box with lines of text, kept inside the screen. */
+    static void tooltip(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, java.util.List<String> lines,
+                        int mouseX, int mouseY, int screenW, int screenH) {
+        if (lines.isEmpty()) {
+            return;
+        }
+        int w = 0;
+        for (String l : lines) {
+            w = Math.max(w, f.width(l));
+        }
+        int h = lines.size() * 10 + 6;
+        int x = Math.min(mouseX + 10, screenW - w - 10);
+        int y = Math.min(mouseY - 4, screenH - h - 2);
+        x = Math.max(2, x);
+        y = Math.max(2, y);
+        roundRect(g, x - 1, y - 1, w + 10, h + 2, 4, ACCENT);
+        roundRect(g, x, y, w + 8, h, 3, 0xF0101018);
+        for (int i = 0; i < lines.size(); i++) {
+            g.text(f, lines.get(i), x + 4, y + 4 + i * 10, i == 0 ? TEXT : MUTED, false);
+        }
+    }
+
+    /** Chip with a label; the filled variant marks an active filter. */
+    static void chip(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, String label, int x, int y, int w, boolean active, boolean hover) {
+        roundRect(g, x, y, w, 12, 5, active ? 0xFF3A6F57 : hover ? 0xFF3A3D55 : 0xFF2A2C40);
+        g.text(f, label, x + (w - f.width(label)) / 2, y + 2, active ? TEXT : MUTED, false);
+    }
+
+    /** Colour of a rarity as ARGB. */
+    static int rarityColor(dev.heartbrokxn.skytop.core.items.Rarity r) {
+        return switch (r) {
+            case COMMON -> 0xFFFFFFFF;
+            case UNCOMMON -> 0xFF55FF55;
+            case RARE -> 0xFF5555FF;
+            case EPIC -> 0xFFAA00AA;
+            case LEGENDARY -> 0xFFFFAA00;
+            case MYTHIC -> 0xFFFF55FF;
+            case SPECIAL -> 0xFFFF5555;
+            case UNKNOWN -> 0xFFAAAAAA;
+        };
+    }
 }

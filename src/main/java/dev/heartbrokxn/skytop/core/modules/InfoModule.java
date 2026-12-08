@@ -28,7 +28,7 @@ public final class InfoModule extends Module {
     private volatile long connectedAt;
 
     public InfoModule() {
-        super("info", "Info panel", "Coordinates, direction and session time.", Category.HUD, true);
+        super("info", "Info panel", "Coordinates, direction and session time.", Category.HUD, false);
     }
 
     @Override

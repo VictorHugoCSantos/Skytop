@@ -33,7 +33,7 @@ import java.util.stream.Stream;
  */
 public final class ConfigManager {
 
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
     public static final int MAX_BACKUPS = 10;
     public static final long MAX_FILE_BYTES = 2L * 1024 * 1024;
 
@@ -67,14 +67,14 @@ public final class ConfigManager {
         }
         Optional<JsonObject> main = tryParse(file);
         if (main.isPresent()) {
-            return new LoadResult(main.get(), LoadResult.Source.FILE, "");
+            return new LoadResult(upgraded(main.get()), LoadResult.Source.FILE, noteFor(main.get()));
         }
         Path aside = moveCorruptAside();
         for (Path backup : listBackups()) {
             Optional<JsonObject> parsed = tryParse(backup);
             if (parsed.isPresent()) {
                 Log.warn("Configuration was unreadable; restored from backup " + backup.getFileName());
-                return new LoadResult(parsed.get(), LoadResult.Source.BACKUP,
+                return new LoadResult(upgraded(parsed.get()), LoadResult.Source.BACKUP,
                         "The configuration file was corrupt. Restored from " + backup.getFileName()
                                 + (aside == null ? "" : " (damaged file kept as " + aside.getFileName() + ")."));
             }
@@ -82,6 +82,21 @@ public final class ConfigManager {
         return new LoadResult(new JsonObject(), LoadResult.Source.DEFAULTS,
                 "The configuration file was corrupt and no valid backup exists. Defaults are in use"
                         + (aside == null ? "." : " (damaged file kept as " + aside.getFileName() + ")."));
+    }
+
+    private static JsonObject upgraded(JsonObject root) {
+        return ConfigMigrations.migrate(root, SCHEMA_VERSION);
+    }
+
+    private static String noteFor(JsonObject root) {
+        // versions above the supported one are left untouched by upgraded(), so this still sees them
+        return ConfigMigrations.versionOf(root) > SCHEMA_VERSION
+                ? "The configuration was written by a newer Skytop. Unknown settings are kept." : "";
+    }
+
+    /** True when a settings file or any backup exists, i.e. Skytop has been used on this computer before. */
+    public boolean hasAnyState() {
+        return Files.exists(file) || !listBackups().isEmpty();
     }
 
     private Optional<JsonObject> tryParse(Path path) {

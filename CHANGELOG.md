@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2-beta
+- Primeira instalação: **todos os módulos opcionais começam DESLIGADOS**; mensagem de boas-vindas única e tela Dashboard (`/skytop dashboard`) explicando cada módulo.
+- Novo: base de dados de itens (API pública de itens do Hypixel): leitura em streaming, validação por item, normalização, remoção de duplicados, índice de busca, fallback para a última cópia boa.
+- Novo: navegador de itens (`/skytop items`): árvore hierárquica expansível com contagens, busca, filtros de raridade e grupo, grade paginada, painel de detalhes e itens relacionados.
+- Novo: validação de itens em `/skytop bazaar add` (com sugestões de ids parecidos); só atua com o módulo ligado.
+- Novo: Mayor (`/skytop mayor`) e alertas de Fire Sale (`/skytop firesale`), com deduplicação persistente.
+- Novo: framework de detecção de ordens do Bazaar. **Inativo**: não há formatos de mensagem verificados; gravador local opcional de amostras (desligado por padrão). Veja `docs/BAZAAR_DETECTION.md`.
+- Novo: cache persistente separado (`config/skytop/cache/`) com SHA-256, expiração, recuperação e último dado bom; `/skytop cache [refresh|clear]`.
+- Config: versão de esquema 2 com migração automática da 1.x.
+- Interna: `SecureHttp` com limite de tamanho por recurso; `FeedModule` reutilizável; `HttpFetcher` para testes.
+- Testes: 83 (33 novos). **Nada disso foi executado dentro do Minecraft.** Nenhum jar foi gerado neste ambiente.
+
 ## 1.1-beta
 - Novo: rastreador de lucro de flips do Bazaar (`/skytop bazaar flip ...`), registro manual, imposto configurável, custo médio, persistência, painel de HUD próprio.
 - Novo: módulo de aviso de inventário cheio (limiar e repetição configuráveis; só leitura).

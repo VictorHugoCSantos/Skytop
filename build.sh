@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Skytop 1.1-beta - build script for Linux/macOS.
-# Usage: ./build.sh [test|clean]      Needs JDK 25+. Output: build/libs/skytop-1.1-beta.jar
+# Skytop 1.2-beta - build script for Linux/macOS.
+# Usage: ./build.sh [test|clean]      Needs JDK 25+. Output: build/libs/skytop-1.2-beta.jar
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -20,4 +20,4 @@ echo "[Skytop] Using Java $MAJOR."
 if [[ "${1:-}" == "test" ]]; then ./gradlew --no-daemon test securityScan; exit 0; fi
 ./gradlew --no-daemon clean build
 echo
-echo "[Skytop] BUILD OK  ->  build/libs/skytop-1.1-beta.jar  (checksums: build/libs/SHA256SUMS.txt)"
+echo "[Skytop] BUILD OK  ->  build/libs/skytop-1.2-beta.jar  (checksums: build/libs/SHA256SUMS.txt)"

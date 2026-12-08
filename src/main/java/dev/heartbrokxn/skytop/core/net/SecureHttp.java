@@ -22,10 +22,12 @@ import java.util.Set;
  *   <li>Hard limits on time and response size.</li>
  * </ul>
  */
-public final class SecureHttp {
+public final class SecureHttp implements HttpFetcher {
 
     public static final int MAX_BYTES = 8 * 1024 * 1024;
-    public static final String USER_AGENT = "Skytop/1.1-beta (+https://github.com/heartbrokxn/skytop)";
+    /** Absolute ceiling, even when a caller asks for more (the SkyBlock item list is about 4 MB). */
+    public static final int HARD_MAX_BYTES = 24 * 1024 * 1024;
+    public static final String USER_AGENT = "Skytop/1.2-beta (+https://github.com/heartbrokxn/skytop)";
 
     /** Hosts Skytop is allowed to contact. Anything else is rejected before a connection is made. */
     public static final Set<String> DEFAULT_ALLOWED_HOSTS = Set.of(
@@ -83,6 +85,16 @@ public final class SecureHttp {
 
     /** GET with manual, allowlist-checked redirects (at most 3). */
     public byte[] getBytes(String url) throws IOException, InterruptedException {
+        return getBytes(url, MAX_BYTES);
+    }
+
+    @Override
+    public byte[] fetch(String url, int maxBytes) throws IOException, InterruptedException {
+        return getBytes(url, Math.min(Math.max(1, maxBytes), HARD_MAX_BYTES));
+    }
+
+    /** GET with an explicit size limit (never above {@link #HARD_MAX_BYTES}). */
+    public byte[] getBytes(String url, int maxBytes) throws IOException, InterruptedException {
         URI uri = URI.create(url);
         for (int hop = 0; hop <= 3; hop++) {
             check(uri);
@@ -107,18 +119,18 @@ public final class SecureHttp {
                 if (status != 200) {
                     throw new IOException("HTTP " + status);
                 }
-                return readLimited(in);
+                return readLimited(in, maxBytes);
             }
         }
         throw new IOException("Too many redirects");
     }
 
-    private static byte[] readLimited(InputStream in) throws IOException {
+    private static byte[] readLimited(InputStream in, int maxBytes) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[16 * 1024];
         int n;
         while ((n = in.read(buf)) != -1) {
-            if (out.size() + n > MAX_BYTES) {
+            if (out.size() + n > maxBytes) {
                 throw new IOException("Response too large");
             }
             out.write(buf, 0, n);

@@ -50,7 +50,7 @@ public final class BazaarModule extends Module {
     private ScheduledFuture<?> task;
 
     public BazaarModule() {
-        super("bazaar", "Bazaar", "Live Bazaar prices for the items you track.", Category.SKYBLOCK, true);
+        super("bazaar", "Bazaar", "Live Bazaar prices for the items you track.", Category.SKYBLOCK, false);
     }
 
     @Override

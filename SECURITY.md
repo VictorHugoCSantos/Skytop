@@ -20,3 +20,11 @@
 
 ## Reportar vulnerabilidades
 Abra um security advisory privado no repositório GitHub (aba Security). Não publique detalhes antes da correção.
+
+## Adições da 1.2-beta
+- Novos endpoints, todos públicos, sem chave e somente HTTPS na lista de hosts permitidos (api.hypixel.net): itens, eleição, Fire Sales.
+- Cada recurso baixado tem limite de tamanho (itens 16 MB, demais 256–512 KB; teto absoluto 24 MB) e é analisado **antes** de ser salvo no cache; resposta inválida nunca substitui a última boa.
+- O cache guarda SHA-256 e tamanho de cada arquivo; arquivo adulterado/corrompido é descartado.
+- Nenhuma chave de API é pedida, lida ou guardada. Se você colou uma chave em algum lugar, gere outra.
+- O gravador de amostras do Bazaar é local, limitado e desligado por padrão (veja PRIVACY.md).
+- Nada novo lê tokens, sessão ou arquivos fora de `config/skytop/`.

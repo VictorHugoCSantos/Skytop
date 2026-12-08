@@ -25,7 +25,7 @@ public final class SlayerModule extends Module {
     private final SlayerTracker tracker = new SlayerTracker();
 
     public SlayerModule() {
-        super("slayer", "Slayer", "Tracks Slayer quests and boss kills.", Category.SKYBLOCK, true);
+        super("slayer", "Slayer", "Tracks Slayer quests and boss kills.", Category.SKYBLOCK, false);
     }
 
     public SlayerTracker tracker() {

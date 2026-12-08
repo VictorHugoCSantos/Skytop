@@ -205,6 +205,7 @@ public class Release11Test {
         FakePlatform p = new FakePlatform();
         SkytopCore core = new SkytopCore(p, tmp.getRoot().toPath());
         core.start();
+        core.modules().setEnabled("invwarn", true);
         p.inventory = Optional.of(new PlatformApi.InventoryUsage(20, 36));
         core.events().post(new Events.TickEvent(20));
         assertEquals(0, warnings(core));
@@ -228,6 +229,7 @@ public class Release11Test {
         FakePlatform p = new FakePlatform();
         SkytopCore core = new SkytopCore(p, tmp.getRoot().toPath());
         core.start();
+        core.modules().setEnabled("invwarn", true);
         p.inventory = Optional.of(new PlatformApi.InventoryUsage(36, 36));
         core.events().post(new Events.TickEvent(7)); // not a check tick
         assertEquals(0, warnings(core));

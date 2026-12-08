@@ -22,7 +22,7 @@ public final class AlertsModule extends Module {
     private final Map<String, Long> lastShown = new HashMap<>();
 
     public AlertsModule() {
-        super("alerts", "Chat alerts", "Notifications for chat keywords.", Category.NOTIFICATIONS, true);
+        super("alerts", "Chat alerts", "Notifications for chat keywords.", Category.NOTIFICATIONS, false);
     }
 
     @Override

@@ -12,7 +12,15 @@ import dev.heartbrokxn.skytop.core.module.ModuleContext;
 import dev.heartbrokxn.skytop.core.module.ModuleManager;
 import dev.heartbrokxn.skytop.core.modules.AlertsModule;
 import dev.heartbrokxn.skytop.core.modules.BazaarModule;
+import dev.heartbrokxn.skytop.core.cache.CacheStore;
+import dev.heartbrokxn.skytop.core.items.ItemService;
+import dev.heartbrokxn.skytop.core.net.HttpFetcher;
+import dev.heartbrokxn.skytop.core.modules.BazaarOrderModule;
+import dev.heartbrokxn.skytop.core.modules.FireSaleModule;
+import dev.heartbrokxn.skytop.core.modules.MayorModule;
 import dev.heartbrokxn.skytop.core.modules.InventoryModule;
+import dev.heartbrokxn.skytop.core.modules.ItemBrowserModule;
+import dev.heartbrokxn.skytop.core.modules.ItemValidationModule;
 import dev.heartbrokxn.skytop.core.modules.CoreModule;
 import dev.heartbrokxn.skytop.core.modules.InfoModule;
 import dev.heartbrokxn.skytop.core.modules.ProfileViewerModule;
@@ -39,7 +47,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class SkytopCore {
 
-    public static final String VERSION = "1.1-beta";
+    public static final String VERSION = "1.2-beta";
     private static final long SAVE_DELAY_MS = 1_500;
 
     private final PlatformApi platform;
@@ -58,6 +66,14 @@ public final class SkytopCore {
     private final CoreModule coreModule = new CoreModule();
     private final BazaarModule bazaar = new BazaarModule();
     private final InventoryModule inventory = new InventoryModule();
+    private final MayorModule mayor = new MayorModule();
+    private final FireSaleModule fireSale = new FireSaleModule();
+    private final BazaarOrderModule bazaarOrders = new BazaarOrderModule();
+    private final ItemBrowserModule itemBrowser = new ItemBrowserModule();
+    private final ItemValidationModule itemValidation = new ItemValidationModule();
+    private final CacheStore cache;
+    private final HttpFetcher fetcher;
+    private final ItemService items;
     private final SlayerModule slayer = new SlayerModule();
     private final WaypointsModule waypoints = new WaypointsModule();
     private final AlertsModule alerts = new AlertsModule();
@@ -65,14 +81,23 @@ public final class SkytopCore {
     private final ProfileViewerModule profileViewer = new ProfileViewerModule();
     private final UpdateModule updates = new UpdateModule();
     private final P2pService p2p = P2pService.unavailable();
+    private boolean firstRun;
+    private boolean welcomed = true;
 
     public SkytopCore(PlatformApi platform, Path configDir) {
         this(platform, configDir, new SecureHttp());
     }
 
     public SkytopCore(PlatformApi platform, Path configDir, SecureHttp http) {
+        this(platform, configDir, http, http);
+    }
+
+    /** {@code fetcher} is what data resources download with; tests pass a fake, the game passes the secure client. */
+    public SkytopCore(PlatformApi platform, Path configDir, SecureHttp http, HttpFetcher fetcher) {
         this.platform = platform;
         this.http = http;
+        this.fetcher = fetcher;
+        this.cache = new CacheStore(configDir.resolve("cache"), platform::nowMillis);
         this.notifications = new NotificationCenter(platform::nowMillis);
         this.config = new ConfigManager(configDir);
         this.shortcuts = new ShortcutManager(platform::nowMillis);
@@ -81,6 +106,8 @@ public final class SkytopCore {
             t.setDaemon(true);
             return t;
         });
+        this.items = new ItemService(cache, fetcher, scheduler, platform::nowMillis,
+                () -> coreModule.itemRefreshHours.value(), () -> coreModule.itemAutoUpdate.on());
         this.modules = new ModuleManager(new Context(), notifications);
         layouts.setChangeListener(this::requestSave);
         shortcuts.setChangeListener(this::requestSave);
@@ -88,13 +115,15 @@ public final class SkytopCore {
 
     /** Registers modules, loads the configuration and starts everything that is enabled. */
     public void start() {
-        for (Module m : new Module[] {coreModule, bazaar, slayer, waypoints, alerts, inventory, info, profileViewer, updates}) {
+        for (Module m : new Module[] {coreModule, bazaar, slayer, waypoints, alerts, inventory, itemBrowser, itemValidation, mayor, fireSale, bazaarOrders, info, profileViewer, updates}) {
             modules.register(m);
             for (HudElementSpec spec : m.hudElements()) {
                 layouts.register(spec);
             }
         }
+        firstRun = !config.hasAnyState();
         loadFromDisk();
+        events.subscribe(Events.ConnectionEvent.class, this::welcomeOnFirstJoin);
         modules.startEnabled();
         Log.info("Skytop " + VERSION + " started with " + modules.all().size() + " modules.");
     }
@@ -115,6 +144,9 @@ public final class SkytopCore {
         root.add("modules", modules.toJson());
         root.add("hud", layouts.toJson());
         root.add("shortcuts", shortcuts.toJson());
+        JsonObject meta = new JsonObject();
+        meta.addProperty("welcomed", welcomed);
+        root.add("meta", meta);
         return root;
     }
 
@@ -124,9 +156,39 @@ public final class SkytopCore {
             modules.fromJson(data.get("modules"));
             layouts.fromJson(data.get("hud"));
             shortcuts.fromJson(data.get("shortcuts"));
+            welcomed = readWelcomed(data);
         } finally {
             loading = false;
         }
+    }
+
+    private boolean readWelcomed(JsonObject data) {
+        try {
+            return data.getAsJsonObject("meta").get("welcomed").getAsBoolean();
+        } catch (RuntimeException e) {
+            return !firstRun;
+        }
+    }
+
+    /** True until the welcome message has been shown once on this computer. */
+    public boolean isFirstRun() {
+        return firstRun && !welcomed;
+    }
+
+    /**
+     * Every optional feature is off after a fresh install, so the player is told once, in the local chat,
+     * where to switch things on. Nothing is sent to any server.
+     */
+    private void welcomeOnFirstJoin(Events.ConnectionEvent e) {
+        if (!e.connected() || welcomed) {
+            return;
+        }
+        welcomed = true;
+        platform.sendClientMessage(PlatformApi.ChatLine.plain("§6[Skytop]§r Thanks for installing Skytop " + VERSION
+                + ". Every feature is §cOFF§r until you turn it on."));
+        platform.sendClientMessage(PlatformApi.ChatLine.command("§6[Skytop]§r §a§n[Open the menu]§r to choose your modules "
+                + "(or type /skytop dashboard).", "skytop dashboard", "Open the Skytop dashboard"));
+        requestSave();
     }
 
     private void loadFromDisk() {
@@ -248,6 +310,38 @@ public final class SkytopCore {
         return coreModule;
     }
 
+    public MayorModule mayor() {
+        return mayor;
+    }
+
+    public FireSaleModule fireSale() {
+        return fireSale;
+    }
+
+    public BazaarOrderModule bazaarOrders() {
+        return bazaarOrders;
+    }
+
+    public long platformNow() {
+        return platform.nowMillis();
+    }
+
+    public ItemBrowserModule itemBrowser() {
+        return itemBrowser;
+    }
+
+    public ItemValidationModule itemValidation() {
+        return itemValidation;
+    }
+
+    public ItemService items() {
+        return items;
+    }
+
+    public CacheStore cache() {
+        return cache;
+    }
+
     public InventoryModule inventory() {
         return inventory;
     }
@@ -276,7 +370,7 @@ public final class SkytopCore {
         return updates;
     }
 
-    /** Always the "unavailable" implementation in 1.1-beta. */
+    /** Always the "unavailable" implementation in 1.2-beta. */
     public P2pService p2p() {
         return p2p;
     }
@@ -304,6 +398,21 @@ public final class SkytopCore {
         @Override
         public SecureHttp http() {
             return http;
+        }
+
+        @Override
+        public CacheStore cache() {
+            return cache;
+        }
+
+        @Override
+        public HttpFetcher fetcher() {
+            return fetcher;
+        }
+
+        @Override
+        public ItemService items() {
+            return items;
         }
 
         @Override

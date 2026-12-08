@@ -96,16 +96,18 @@ public final class MenuScreen extends Screen {
         Font f = this.getFont();
         int by = top() + panelH() + 6;
         int bx = left();
-        int bw = (PANEL_W - 12) / 4;
+        int bw = (PANEL_W - 16) / 5;
+        this.addRenderableWidget(Button.builder(Component.literal("Dashboard"),
+                b -> Minecraft.getInstance().setScreen(new DashboardScreen(core, this))).bounds(bx, by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("HUD editor"),
-                b -> Minecraft.getInstance().setScreen(new HudEditorScreen(core, this))).bounds(bx, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreen(new HudEditorScreen(core, this))).bounds(bx + bw + 4, by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Shortcuts"),
-                b -> Minecraft.getInstance().setScreen(new ShortcutScreen(core, this))).bounds(bx + bw + 4, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreen(new ShortcutScreen(core, this))).bounds(bx + (bw + 4) * 2, by, bw, 20).build());
         resetModuleButton = Button.builder(Component.literal("Reset module"), b -> resetSelected())
-                .bounds(bx + (bw + 4) * 2, by, bw, 20).build();
+                .bounds(bx + (bw + 4) * 3, by, bw, 20).build();
         this.addRenderableWidget(resetModuleButton);
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
-                .bounds(bx + (bw + 4) * 3, by, bw, 20).build());
+                .bounds(bx + (bw + 4) * 4, by, bw, 20).build());
 
         int ey = top() + panelH() - 48;
         editBox = new EditBox(f, rightX(), ey, rightW() - 54, 18, Component.literal("Value"));
