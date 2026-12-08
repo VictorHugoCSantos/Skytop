@@ -16,4 +16,12 @@ public final class Events {
 
     /** Configuration was (re)loaded from disk or reset. */
     public record ConfigReloadedEvent() {}
+
+    /**
+     * A particle spawned in the world. {@code type} is the particle's registry name without namespace
+     * (for example {@code enchant}). Nothing in the current build posts this event: the game exposes no hook
+     * for it without a mixin, which Skytop does not ship yet.
+     */
+    public record ParticleEvent(String type, double x, double y, double z, float dx, float dy, float dz,
+                                float speed, int count) {}
 }

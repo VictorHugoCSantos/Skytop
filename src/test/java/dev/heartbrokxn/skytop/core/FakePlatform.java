@@ -15,6 +15,12 @@ public final class FakePlatform implements PlatformApi {
     public final List<ChatLine> chat = new ArrayList<>();
     public final List<String> commands = new ArrayList<>();
     public Optional<InventoryUsage> inventory = Optional.empty();
+    public java.util.List<String> hotbar = java.util.List.of();
+
+    @Override
+    public java.util.List<String> hotbarItemNames() {
+        return hotbar;
+    }
 
     @Override
     public Optional<InventoryUsage> inventoryUsage() {

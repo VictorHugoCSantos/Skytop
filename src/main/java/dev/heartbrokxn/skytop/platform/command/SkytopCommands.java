@@ -129,6 +129,7 @@ public final class SkytopCommands {
                         "mayor", core.mayor().lines())))
                 .then(ClientCommands.literal("firesale").executes(ctx -> feedLines(ctx, "Fire Sales",
                         core.fireSale().isEnabled(), "firesale", core.fireSale().lines())))
+                .then(dianaCommand())
                 .then(ClientCommands.literal("orders").executes(this::ordersStatus)
                         .then(ClientCommands.literal("samples").executes(this::ordersSamples))
                         .then(ClientCommands.literal("clear").executes(ctx -> {
@@ -189,6 +190,35 @@ public final class SkytopCommands {
         return 1;
     }
 
+    private LiteralArgumentBuilder<FabricClientCommandSource> dianaCommand() {
+        return ClientCommands.literal("diana")
+                .executes(ctx -> dianaLines(ctx, false))
+                .then(ClientCommands.literal("total").executes(ctx -> dianaLines(ctx, true)))
+                .then(ClientCommands.literal("reset")
+                        .then(ClientCommands.literal("session").executes(ctx -> {
+                            core.diana().tracker().resetSession();
+                            return say(ctx, "Diana session statistics reset.");
+                        }))
+                        .then(ClientCommands.literal("all").executes(ctx -> {
+                            core.diana().tracker().resetAll();
+                            core.requestSave();
+                            return say(ctx, "All Diana statistics reset.");
+                        })));
+    }
+
+    private int dianaLines(CommandContext<FabricClientCommandSource> ctx, boolean allTime) {
+        if (!core.diana().isEnabled()) {
+            return fail(ctx, "Diana is off. Turn it on with /skytop module diana on.");
+        }
+        say(ctx, "Diana " + (core.diana().hunting() ? "§ahunting" : "§7not hunting")
+                + "§r (ritual " + (core.diana().ritualActive() ? "active" : "not active")
+                + ", spade " + (core.diana().spadeInHotbar() ? "in hotbar" : "not found") + ")");
+        for (String l : core.diana().statsLines(allTime)) {
+            plain(ctx, " §8•§r " + l);
+        }
+        return 1;
+    }
+
     private LiteralArgumentBuilder<FabricClientCommandSource> cacheCommand() {
         return ClientCommands.literal("cache")
                 .executes(ctx -> {
@@ -228,6 +258,7 @@ public final class SkytopCommands {
                 "/skytop hud edit|layouts|layout <name>|new <name>|delete <name>|reset [element]|toggle <element>",
                 "/skytop dashboard | items §7- overview page and the item browser",
                 "/skytop mayor | firesale §7- current mayor / Fire Sales (modules must be on)",
+                "/skytop diana [total|reset session|reset all] §7- Diana hunt statistics",
                 "/skytop orders [samples|clear] §7- Bazaar order detection status",
                 "/skytop cache [refresh|clear] §7- downloaded data stored on disk",
                 "/skytop bazaar [refresh|price <item>|add <item>|remove <item>|flip ...]",

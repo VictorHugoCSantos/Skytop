@@ -3,7 +3,7 @@
 Legenda: ✅ implementado e testado aqui (testes JUnit/scan) · 🟡 implementado, **precisa de teste em jogo** · ⬜ não implementado.
 
 ## Verificação feita neste ambiente
-- ✅ `core/`: compila com `-Xlint:all` sem avisos; 83 testes passam (config/migração, cache, banco de itens, busca, árvore, modelo do navegador, Mayor, Fire Sale, gravador de amostras, módulos, integridade, segurança).
+- ✅ `core/`: compila com `-Xlint:all` sem avisos; 98 testes passam (config/migração, cache, banco de itens, busca, árvore, modelo do navegador, Mayor, Fire Sale, gravador de amostras, módulos, integridade, segurança).
 - ✅ `tools/SecurityScan.java`: passa no código real; detecta arquivos de teste ruins.
 - 🟡 `platform/`: compilado apenas contra **stubs escritos à mão** (assinaturas conferidas num índice das classes reais de 26.2 extraído dos jars do usuário; 121 membros confirmados no índice, 11 assumidos — lista abaixo). Isso prova consistência interna, **não** compatibilidade real.
 - ⬜ Não foi possível: baixar Minecraft 26.2/Fabric/Loom (proxy), usar JDK 25 (só havia 21), gerar o `.jar`, rodar o jogo. **Nenhum jar foi produzido.**
@@ -40,6 +40,9 @@ Legenda: ✅ implementado e testado aqui (testes JUnit/scan) · 🟡 implementad
 | **1.2** Ícones dos itens | 🟡 tabela parcial de nomes antigos; cabeças com skin não são renderizadas |
 | **1.2** HUD próprio para Mayor/Fire Sale | ⬜ (só comandos e Dashboard) |
 | **1.2** Agrupamento por atividade (mining/farming/...) | ⬜ a API não fornece; usa `category` e famílias de ids |
+| **1.2** Diana: rastreio por chat, corrente, criaturas, drops, lucro, alertas, HUD, comandos | ✅ lógica (15 testes) · 🟡 chat/hotbar/HUD em jogo |
+| **1.2** Diana: partículas de burrow | ⬜ classificador e mapa prontos e testados, **sem fonte** (precisa de mixin; docs/DIANA.md) |
+| **1.2** Diana: palpite por seta/espada, waypoints de criaturas, aviso de pet | ⬜ |
 | Ícone, mixins, tradução além de en/pt-BR | ⬜ |
 
 ## Suposições de API não verificadas (11)

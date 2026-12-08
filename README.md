@@ -1,6 +1,6 @@
 # Skytop 1.2-beta
 
-> Novo na 1.2: todos os módulos opcionais começam **desligados**; `/skytop dashboard`, `/skytop items`, `/skytop mayor`, `/skytop firesale`, `/skytop cache`, `/skytop orders`. Veja `RELEASE_NOTES_1.2-beta.md` e `docs/IMPLEMENTATION_STATUS.md` (feito / incompleto / aguardando dados reais / sem teste).
+> Novo na 1.2: todos os módulos opcionais começam **desligados**; `/skytop dashboard`, `/skytop items`, `/skytop mayor`, `/skytop firesale`, `/skytop cache`, `/skytop orders`, `/skytop diana` (veja `docs/DIANA.md`: partículas de burrow ainda sem fonte). Veja `RELEASE_NOTES_1.2-beta.md` e `docs/IMPLEMENTATION_STATUS.md` (feito / incompleto / aguardando dados reais / sem teste).
 
 Utilitário para Hypixel SkyBlock (Fabric, Minecraft 26.2). Autor: Heartbrokxn.
 

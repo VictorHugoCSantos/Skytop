@@ -31,6 +31,9 @@ public interface ModuleContext {
     /** The shared SkyBlock item list. */
     ItemService items();
 
+    /** Latest Bazaar prices (empty while the Bazaar module is off or has not downloaded yet). */
+    dev.heartbrokxn.skytop.core.skyblock.BazaarData bazaar();
+
     /** Shared background pool. Daemon threads, so it never keeps the game from closing. */
     ScheduledExecutorService scheduler();
 

@@ -43,6 +43,11 @@ public interface PlatformApi {
     /** The in-game name of the player. Never an account identifier or session value. */
     Optional<String> playerName();
 
+    /** Plain display names of the nine hotbar slots (empty strings for empty slots); empty list when unknown. */
+    default java.util.List<String> hotbarItemNames() {
+        return java.util.List.of();
+    }
+
     /** Lower-case host of the current multiplayer server, empty in singleplayer or when disconnected. */
     Optional<String> serverHost();
 

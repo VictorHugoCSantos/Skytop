@@ -53,6 +53,20 @@ public final class McPlatform implements PlatformApi {
     }
 
     @Override
+    public java.util.List<String> hotbarItemNames() {
+        LocalPlayer p = mc().player;
+        if (p == null) {
+            return java.util.List.of();
+        }
+        java.util.List<String> names = new java.util.ArrayList<>(9);
+        for (int i = 0; i < 9; i++) {
+            var stack = p.getInventory().getItem(i);
+            names.add(stack.isEmpty() ? "" : stack.getHoverName().getString());
+        }
+        return names;
+    }
+
+    @Override
     public Optional<String> playerName() {
         LocalPlayer p = mc().player;
         return p == null ? Optional.empty() : Optional.of(p.getPlainTextName());

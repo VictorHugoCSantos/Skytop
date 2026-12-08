@@ -16,6 +16,7 @@ import dev.heartbrokxn.skytop.core.cache.CacheStore;
 import dev.heartbrokxn.skytop.core.items.ItemService;
 import dev.heartbrokxn.skytop.core.net.HttpFetcher;
 import dev.heartbrokxn.skytop.core.modules.BazaarOrderModule;
+import dev.heartbrokxn.skytop.core.modules.DianaModule;
 import dev.heartbrokxn.skytop.core.modules.FireSaleModule;
 import dev.heartbrokxn.skytop.core.modules.MayorModule;
 import dev.heartbrokxn.skytop.core.modules.InventoryModule;
@@ -67,6 +68,7 @@ public final class SkytopCore {
     private final BazaarModule bazaar = new BazaarModule();
     private final InventoryModule inventory = new InventoryModule();
     private final MayorModule mayor = new MayorModule();
+    private final DianaModule diana = new DianaModule();
     private final FireSaleModule fireSale = new FireSaleModule();
     private final BazaarOrderModule bazaarOrders = new BazaarOrderModule();
     private final ItemBrowserModule itemBrowser = new ItemBrowserModule();
@@ -115,7 +117,7 @@ public final class SkytopCore {
 
     /** Registers modules, loads the configuration and starts everything that is enabled. */
     public void start() {
-        for (Module m : new Module[] {coreModule, bazaar, slayer, waypoints, alerts, inventory, itemBrowser, itemValidation, mayor, fireSale, bazaarOrders, info, profileViewer, updates}) {
+        for (Module m : new Module[] {coreModule, bazaar, slayer, waypoints, alerts, inventory, itemBrowser, itemValidation, mayor, fireSale, bazaarOrders, diana, info, profileViewer, updates}) {
             modules.register(m);
             for (HudElementSpec spec : m.hudElements()) {
                 layouts.register(spec);
@@ -310,6 +312,10 @@ public final class SkytopCore {
         return coreModule;
     }
 
+    public DianaModule diana() {
+        return diana;
+    }
+
     public MayorModule mayor() {
         return mayor;
     }
@@ -408,6 +414,11 @@ public final class SkytopCore {
         @Override
         public HttpFetcher fetcher() {
             return fetcher;
+        }
+
+        @Override
+        public dev.heartbrokxn.skytop.core.skyblock.BazaarData bazaar() {
+            return bazaar.data();
         }
 
         @Override

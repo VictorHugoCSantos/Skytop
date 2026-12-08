@@ -10,7 +10,8 @@
 - Novo: cache persistente separado (`config/skytop/cache/`) com SHA-256, expiração, recuperação e último dado bom; `/skytop cache [refresh|clear]`.
 - Config: versão de esquema 2 com migração automática da 1.x.
 - Interna: `SecureHttp` com limite de tamanho por recurso; `FeedModule` reutilizável; `HttpFetcher` para testes.
-- Testes: 83 (33 novos). **Nada disso foi executado dentro do Minecraft.** Nenhum jar foi gerado neste ambiente.
+- Novo: módulo Diana (rastreio por chat, corrente, criaturas, drops, lucro, alertas, 4 painéis de HUD, `/skytop diana`). Detecção por partículas: lógica pronta, **sem fonte de partículas** (precisa de mixin; veja `docs/DIANA.md`).
+- Testes: 98 (48 novos). **Nada disso foi executado dentro do Minecraft.** Nenhum jar foi gerado neste ambiente.
 
 ## 1.1-beta
 - Novo: rastreador de lucro de flips do Bazaar (`/skytop bazaar flip ...`), registro manual, imposto configurável, custo médio, persistência, painel de HUD próprio.
