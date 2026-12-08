@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "skytop",
+  "version": "${version}",
+  "name": "Skytop",
+  "description": "A modular Hypixel SkyBlock utility mod: Bazaar prices, Slayer tracking, waypoints, notifications, an in-game HUD editor and custom shortcuts. No automation, no telemetry, no access to your Minecraft account data.",
+  "authors": [
+    "Heartbrokxn"
+  ],
+  "contact": {
+    "homepage": "https://github.com/heartbrokxn/skytop",
+    "sources": "https://github.com/heartbrokxn/skytop",
+    "issues": "https://github.com/heartbrokxn/skytop/issues"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.heartbrokxn.skytop.platform.SkytopClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test and security scan
+        run: ./gradlew --no-daemon clean build
+
+      - name: Upload jar and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: skytop-build
+          path: |
+            build/libs/*.jar
+            build/libs/SHA256SUMS.txt

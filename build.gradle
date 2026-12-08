@@ -1,0 +1,119 @@
+plugins {
+    // Plugin id for NON-obfuscated Minecraft (26.x). If Gradle cannot find it, see docs/BUILD_AND_TEST.md ("Troubleshooting").
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Loom adds the Minecraft and Fabric repositories by itself.
+    mavenCentral()
+}
+
+loom {
+    mods {
+        "skytop" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // The pure-Java core is tested without starting Minecraft.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Xlint:-processing']
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+test {
+    useJUnit()
+    testLogging {
+        events 'failed', 'passed'
+        exceptionFormat 'full'
+    }
+}
+
+// Reproducible archives: same inputs give the same bytes, so anyone can rebuild and compare SHA-256.
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+jar {
+    inputs.property 'archivesName', project.base.archivesName
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Security gate: fails the build when the source touches account/session data, disables TLS checks,
+// opens raw sockets, spawns processes or loads code dynamically, or when the core imports Minecraft.
+// ---------------------------------------------------------------------------------------------
+tasks.register('securityScan', Exec) {
+    group = 'verification'
+    description = 'Scans the source for forbidden APIs (credentials, TLS bypass, process execution, ...).'
+    def javaBin = file("${System.getProperty('java.home')}/bin/java")
+    commandLine javaBin.absolutePath, file('tools/SecurityScan.java').absolutePath, file('src/main/java').absolutePath
+}
+
+tasks.named('check') {
+    dependsOn 'securityScan'
+}
+
+// SHA-256 of every jar in build/libs, in the format of the sha256sum tool.
+tasks.register('generateChecksums') {
+    group = 'build'
+    description = 'Writes build/libs/SHA256SUMS.txt for the built jars.'
+    dependsOn 'jar', 'sourcesJar'
+    def libs = layout.buildDirectory.dir('libs')
+    doLast {
+        def dir = libs.get().asFile
+        def out = new File(dir, 'SHA256SUMS.txt')
+        def lines = []
+        dir.listFiles({ f -> f.name.endsWith('.jar') } as FileFilter).sort { it.name }.each { f ->
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            f.withInputStream { s ->
+                byte[] buf = new byte[65536]
+                int n
+                while ((n = s.read(buf)) > 0) { md.update(buf, 0, n) }
+            }
+            lines << "${md.digest().encodeHex()}  ${f.name}"
+        }
+        out.text = lines.join('\n') + '\n'
+        println "Wrote ${out}"
+        lines.each { println it }
+    }
+}
+
+tasks.named('build') {
+    finalizedBy 'generateChecksums'
+}
