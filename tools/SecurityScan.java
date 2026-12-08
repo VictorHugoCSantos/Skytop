@@ -27,7 +27,7 @@ public final class SecurityScan {
     /** Hosts that may appear inside https:// string literals. A new host needs a reviewed change here and in PRIVACY.md. */
     private static final Set<String> KNOWN_HOSTS = Set.of(
             "api.hypixel.net", "api.github.com", "github.com", "objects.githubusercontent.com",
-            "release-assets.githubusercontent.com", "sky.shiiyu.moe", "plancke.io");
+            "release-assets.githubusercontent.com", "sky.shiiyu.moe", "plancke.io", "api.mojang.com");
 
     private static final List<Rule> RULES = List.of(
             rule("session-user", "Minecraft account/session object", "\\bgetUser\\s*\\(|\\bnet\\.minecraft\\.client\\.User\\b|\\bgetGameProfile\\s*\\("),

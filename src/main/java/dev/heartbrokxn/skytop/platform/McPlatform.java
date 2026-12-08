@@ -2,6 +2,8 @@ package dev.heartbrokxn.skytop.platform;
 
 import dev.heartbrokxn.skytop.core.log.Log;
 import dev.heartbrokxn.skytop.core.platform.PlatformApi;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
@@ -11,8 +13,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.Util;
 
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -145,6 +150,33 @@ public final class McPlatform implements PlatformApi {
         }
         Log.warn("Refused to make a non-https link clickable");
         return null;
+    }
+
+    /** Hosts the menus may open in the browser: the two profile sites and GitHub (release page). */
+    private static final java.util.Set<String> OPENABLE_HOSTS = java.util.Set.of("sky.shiiyu.moe", "plancke.io", "github.com");
+
+    @Override
+    public boolean openUrl(String httpsUrl) {
+        URI uri = httpsUrl == null ? null : safeHttpsUri(httpsUrl);
+        if (uri == null || !OPENABLE_HOSTS.contains(uri.getHost().toLowerCase(Locale.ROOT))) {
+            return false;
+        }
+        Minecraft client = mc();
+        client.execute(() -> Util.getPlatform().openUri(uri));
+        return true;
+    }
+
+    @Override
+    public Optional<Path> modJarPath() {
+        Optional<ModContainer> container = FabricLoader.getInstance().getModContainer("skytop");
+        if (container.isPresent()) {
+            for (Path p : container.get().getOrigin().getPaths()) {
+                if (p.toString().endsWith(".jar") && Files.isRegularFile(p)) {
+                    return Optional.of(p);
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     @Override

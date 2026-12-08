@@ -1,5 +1,16 @@
 # Changelog
 
+## Não lançado (interface central e comandos)
+- **Profile Viewer em jogo**: `/pv <jogador>`, `/skytop pv <jogador>` e `/st pv <jogador>` abrem uma tela com abas (Geral, Skills, Dungeons, Slayer, Equipment, Pets, Accessories), cartão do jogador (nível, nome, cabeça ou modelo 3D quando carregado no mundo), botão Load Status e seletor de perfis. Usa a API do Hypixel com a **sua** chave (`/pv key <chave>` ou campo na tela; arquivo `hypixel-api-key.txt` fora do config/backups) e a Mojang só para nome→UUID. Não usa token de sessão nem servidor de terceiros. Net Worth, nível de pet e Magical Power **não** são calculados. Novo host permitido: `api.mojang.com`. `/pv` agora é registrado por padrão (`takeOverPv` passou a ligado). Veja `docs/PROFILE_VIEWER.md`. 15 testes novos (136 no total); a tela não foi vista em jogo e nenhuma chamada real de rede foi feita.
+- O cartão "Visualizador de jogador" (abrir página no navegador) virou "Profile viewer"; o botão "Web" da tela mantém o link para SkyCrypt/Plancke.
+- `/skytop` e `/st` (sem argumentos) abrem a interface central; `/skytop gui`, `/skytop dashboard` e `/skytop items` deixaram de existir (as telas continuam, abertas pelos cartões). `/skytop help` lista os comandos.
+- Nova camada `core/actions/Actions`: cada operação (módulos, configurações, listas, HUD, Bazaar e flips, Slayer, Diana, waypoints, atalhos, visualizador de jogador, config e backups, doctor, segurança, atualização, verificação do jar, dados e cache) existe uma só vez e é chamada tanto pelos comandos quanto pela interface.
+- Nova interface: hub com cartões e páginas HUD (criar, renomear, excluir, redefinir layouts; mostrar/ocultar/redefinir elementos), Bazaar (preços, itens rastreados, flips com histórico da sessão e holdings, resets), Slayer, Diana, Waypoints (coordenadas, minha posição), Visualizador de jogador (abre no navegador ou link no chat), Dados e cache, Config e backups (recarregar, resetar, restaurar), Diagnóstico (doctor, segurança, atualização, SHA-256 do jar).
+- Ações destrutivas na interface pedem confirmação (excluir layout, resetar layout/flips/Slayer/Diana, limpar waypoints/cache/amostras, restaurar backup, resetar tudo). No chat continuam com `confirm` onde já existia.
+- Feedback: linha de status verde/vermelha e estado "carregando" para atualização de preços, dados, atualização e hash do jar; botões ficam desativados enquanto a operação roda.
+- Novo: renomear layout (`LayoutManager.rename`); histórico de trades da sessão e lista de holdings no rastreador de flips (`/skytop bazaar flip history`).
+- Corrigido: URLs do repositório (releases, homepage, user agent) apontavam para `heartbrokxn/skytop`; agora `VictorHugoCSantos/Skytop`.
+
 ## 1.2-beta
 - Primeira instalação: **todos os módulos opcionais começam DESLIGADOS**; mensagem de boas-vindas única e tela Dashboard (`/skytop dashboard`) explicando cada módulo.
 - Novo: base de dados de itens (API pública de itens do Hypixel): leitura em streaming, validação por item, normalização, remoção de duplicados, índice de busca, fallback para a última cópia boa.

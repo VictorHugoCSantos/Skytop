@@ -1,6 +1,7 @@
 package dev.heartbrokxn.skytop.core;
 
 import com.google.gson.JsonObject;
+import dev.heartbrokxn.skytop.core.actions.Actions;
 import dev.heartbrokxn.skytop.core.config.ConfigManager;
 import dev.heartbrokxn.skytop.core.event.EventBus;
 import dev.heartbrokxn.skytop.core.event.Events;
@@ -55,6 +56,7 @@ public final class SkytopCore {
     private final EventBus events = new EventBus();
     private final NotificationCenter notifications;
     private final SecureHttp http;
+    private final dev.heartbrokxn.skytop.core.profile.ProfileService profileService;
     private final ConfigManager config;
     private final LayoutManager layouts = new LayoutManager();
     private final ShortcutManager shortcuts;
@@ -83,6 +85,7 @@ public final class SkytopCore {
     private final ProfileViewerModule profileViewer = new ProfileViewerModule();
     private final UpdateModule updates = new UpdateModule();
     private final P2pService p2p = P2pService.unavailable();
+    private final Actions actions = new Actions(this);
     private boolean firstRun;
     private boolean welcomed = true;
 
@@ -108,6 +111,8 @@ public final class SkytopCore {
             t.setDaemon(true);
             return t;
         });
+        this.profileService = new dev.heartbrokxn.skytop.core.profile.ProfileService(configDir, cache, fetcher, http,
+                scheduler, platform::nowMillis);
         this.items = new ItemService(cache, fetcher, scheduler, platform::nowMillis,
                 () -> coreModule.itemRefreshHours.value(), () -> coreModule.itemAutoUpdate.on());
         this.modules = new ModuleManager(new Context(), notifications);
@@ -189,7 +194,7 @@ public final class SkytopCore {
         platform.sendClientMessage(PlatformApi.ChatLine.plain("§6[Skytop]§r Thanks for installing Skytop " + VERSION
                 + ". Every feature is §cOFF§r until you turn it on."));
         platform.sendClientMessage(PlatformApi.ChatLine.command("§6[Skytop]§r §a§n[Open the menu]§r to choose your modules "
-                + "(or type /skytop dashboard).", "skytop dashboard", "Open the Skytop dashboard"));
+                + "(or type /skytop or /st).", "skytop", "Open the Skytop menu"));
         requestSave();
     }
 
@@ -282,6 +287,15 @@ public final class SkytopCore {
 
     public PlatformApi platform() {
         return platform;
+    }
+
+    /** The operations behind both the chat commands and the menu screens. */
+    public dev.heartbrokxn.skytop.core.profile.ProfileService profiles() {
+        return profileService;
+    }
+
+    public Actions actions() {
+        return actions;
     }
 
     public EventBus events() {

@@ -84,13 +84,13 @@ public class IntegrityAndUpdateTest {
 
     @Test
     public void releaseJsonParsing() {
-        String json = "{\"tag_name\":\"v1.1\",\"html_url\":\"https://github.com/heartbrokxn/skytop/releases/tag/v1.1\","
+        String json = "{\"tag_name\":\"v1.1\",\"html_url\":\"https://github.com/VictorHugoCSantos/Skytop/releases/tag/v1.1\","
                 + "\"prerelease\":false,\"assets\":[{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://github.com/x/y\"}]}";
         ReleaseInfo r = ReleaseInfo.parse(json).orElseThrow();
         assertEquals("v1.1", r.tag());
         assertEquals("https://github.com/x/y", r.sha256SumsUrl());
         // a release page outside github.com is refused, as is junk
-        assertFalse(ReleaseInfo.parse(json.replace("https://github.com/heartbrokxn", "https://evil.example/heartbrokxn")).isPresent());
+        assertFalse(ReleaseInfo.parse(json.replace("https://github.com/VictorHugoCSantos", "https://evil.example/VictorHugoCSantos")).isPresent());
         assertFalse(ReleaseInfo.parse("{}").isPresent());
         assertFalse(ReleaseInfo.parse("nope").isPresent());
     }

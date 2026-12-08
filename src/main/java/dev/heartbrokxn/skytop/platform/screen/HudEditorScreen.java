@@ -1,6 +1,7 @@
 package dev.heartbrokxn.skytop.platform.screen;
 
 import dev.heartbrokxn.skytop.core.SkytopCore;
+import dev.heartbrokxn.skytop.core.actions.ActionResult;
 import dev.heartbrokxn.skytop.core.hud.HudElementSpec;
 import dev.heartbrokxn.skytop.core.hud.HudElementState;
 import dev.heartbrokxn.skytop.core.hud.HudGeometry;
@@ -40,6 +41,7 @@ public final class HudEditorScreen extends Screen {
     private int grabDx;
     private int grabDy;
     private String message = "";
+    private int messageColor = Ui.BAD;
     private EditBox newLayoutName;
 
     public HudEditorScreen(SkytopCore core, Screen parent) {
@@ -60,23 +62,21 @@ public final class HudEditorScreen extends Screen {
         int x = 6;
         x = addButton("<", x, y, 20, b -> cycleLayout(-1));
         x = addButton(">", x, y, 20, b -> cycleLayout(1));
-        x = addButton("Delete", x, y, 46, b -> report(core.layouts().delete(core.layouts().activeName())));
-        x = addButton("Reset layout", x, y, 72, b -> {
-            core.layouts().resetActiveLayout();
-            message = "Layout reset.";
+        x = addButton("Delete", x, y, 46, b -> {
+            String name = core.layouts().activeName();
+            Minecraft.getInstance().setScreen(new ConfirmScreen(this, "Delete layout '" + name + "'?",
+                    "The layout and the positions saved in it are removed.", "Delete",
+                    () -> report(core.actions().hudDelete(name))));
         });
+        x = addButton("Reset layout", x, y, 72, b -> Minecraft.getInstance().setScreen(new ConfirmScreen(this,
+                "Reset the active layout?", "Every element goes back to its default position, size and visibility.",
+                "Reset", () -> report(core.actions().hudResetLayout()))));
         newLayoutName = new EditBox(f, x + 4, y, 84, 20, Component.literal("Layout name"));
         newLayoutName.setMaxLength(24);
         newLayoutName.setHint(Component.literal("new layout"));
         this.addRenderableWidget(newLayoutName);
         x += 4 + 84 + 2;
-        addButton("Create", x, y, 44, b -> {
-            String err = core.layouts().create(newLayoutName.getValue().strip());
-            report(err);
-            if (err == null) {
-                newLayoutName.setValue("");
-            }
-        });
+        addButton("Create", x, y, 44, b -> createLayout());
         addButton("Done", this.width - 56, y, 50, b -> this.onClose());
     }
 
@@ -89,11 +89,20 @@ public final class HudEditorScreen extends Screen {
         List<String> names = core.layouts().layoutNames();
         int idx = names.indexOf(core.layouts().activeName());
         String next = names.get(Math.floorMod(idx + direction, names.size()));
-        report(core.layouts().switchTo(next));
+        report(core.actions().hudSwitch(next));
     }
 
-    private void report(String error) {
-        message = error == null ? "" : error;
+    private void createLayout() {
+        ActionResult result = core.actions().hudCreate(newLayoutName.getValue().strip());
+        report(result);
+        if (result.ok()) {
+            newLayoutName.setValue("");
+        }
+    }
+
+    private void report(ActionResult result) {
+        message = result.message();
+        messageColor = result.ok() ? Ui.GOOD : Ui.BAD;
     }
 
     // ---- rendering ----
@@ -131,7 +140,7 @@ public final class HudEditorScreen extends Screen {
         g.text(f, "Drag elements. Scroll = scale. Arrows = nudge (Shift = 5px). R = reset element.", 6, 18,
                 Ui.MUTED, false);
         if (!message.isEmpty()) {
-            g.text(f, message, 6, 30, Ui.BAD, false);
+            g.text(f, message, 6, 30, messageColor, false);
         }
         drawSidePanel(g, f, mouseX, mouseY);
         super.extractRenderState(g, mouseX, mouseY, partialTick);
@@ -344,8 +353,7 @@ public final class HudEditorScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (newLayoutName != null && newLayoutName.isFocused()) {
             if (event.isConfirmation()) {
-                report(core.layouts().create(newLayoutName.getValue().strip()));
-                newLayoutName.setValue("");
+                createLayout();
                 return true;
             }
             if (!event.isEscape() && newLayoutName.keyPressed(event)) {

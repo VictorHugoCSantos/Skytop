@@ -11,10 +11,9 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Backs {@code /pv <player>}. Skytop 1.2-beta does not download SkyBlock profile data itself, because
- * Hypixel's profile API needs a personal API key that Skytop does not ask for or store. Instead the
- * command prints a clickable link to a public profile website; nothing is fetched until the player
- * clicks it, and the click opens the player's own browser.
+ * Settings and link helpers around the profile viewer. The viewer itself is {@code ProfileService} plus the
+ * in-game screen; it needs the player's own Hypixel API key. This module only keeps the website used by the
+ * optional "open in browser" button and the {@code /pv} registration switch. It does nothing in the background.
  */
 public final class ProfileViewerModule extends Module {
 
@@ -24,12 +23,12 @@ public final class ProfileViewerModule extends Module {
             "Website that /pv links to.", "SkyCrypt", List.of("SkyCrypt", "Plancke")));
 
     public final BooleanSetting takeOverPv = setting(new BooleanSetting("takeOverPv", "Register /pv",
-            "Registers /pv as a Skytop command. Off by default because Hypixel has its own /pv command, "
-                    + "which a client command would hide. /skytop pv <player> always works. Needs a game restart.",
-            false));
+            "Registers /pv <player> as a Skytop command that opens the in-game profile viewer. Turn it off if another "
+                    + "mod already provides /pv. /skytop pv <player> and /st pv <player> always work. Needs a game restart.",
+            true));
 
     public ProfileViewerModule() {
-        super("profileviewer", "Profile viewer", "/pv <player> opens a public profile page.",
+        super("profileviewer", "Profile viewer", "/pv <player> opens the in-game profile viewer.",
                 Category.SKYBLOCK, false);
     }
 
@@ -37,14 +36,22 @@ public final class ProfileViewerModule extends Module {
         return name != null && USERNAME.matcher(name).matches();
     }
 
-    /** Builds the line shown in chat, or {@code null} for an invalid name. */
-    public PlatformApi.ChatLine linkFor(String name) {
+    /** The public profile address for a name, or {@code null} for an invalid name. Always https on a fixed host. */
+    public String urlFor(String name) {
         if (!isValidUsername(name)) {
             return null;
         }
-        String url = site.get().equals("Plancke")
+        return site.get().equals("Plancke")
                 ? "https://plancke.io/hypixel/player/stats/" + name
                 : "https://sky.shiiyu.moe/stats/" + name;
+    }
+
+    /** Builds the line shown in chat, or {@code null} for an invalid name. */
+    public PlatformApi.ChatLine linkFor(String name) {
+        String url = urlFor(name);
+        if (url == null) {
+            return null;
+        }
         return PlatformApi.ChatLine.link("§aClick to open " + name.toLowerCase(Locale.ROOT) + "'s profile on "
                 + site.get() + " §7(opens your browser)", url, url);
     }

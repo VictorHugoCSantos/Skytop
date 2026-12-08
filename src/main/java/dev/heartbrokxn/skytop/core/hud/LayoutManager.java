@@ -130,6 +130,43 @@ public final class LayoutManager {
         return null;
     }
 
+    /**
+     * Renames a layout and keeps its position in the list, its contents and whether it is the active one.
+     * Returns an error message or {@code null}. Changing only the letter case of a name is allowed.
+     */
+    public String rename(String oldName, String newName) {
+        String actual = findName(oldName);
+        if (actual == null) {
+            return "No layout named '" + oldName + "'.";
+        }
+        String wanted = newName == null ? "" : newName.strip();
+        if (!isValidName(wanted)) {
+            return "Layout names use letters, digits, spaces, '_' and '-' (1-24 characters).";
+        }
+        String clash = findName(wanted);
+        if (clash != null && !clash.equals(actual)) {
+            return "A layout named '" + wanted + "' already exists.";
+        }
+        if (actual.equals(wanted)) {
+            return null;
+        }
+        Map<String, HudLayout> rebuilt = new LinkedHashMap<>();
+        for (Map.Entry<String, HudLayout> e : layouts.entrySet()) {
+            if (e.getKey().equals(actual)) {
+                rebuilt.put(wanted, e.getValue().copy(wanted));
+            } else {
+                rebuilt.put(e.getKey(), e.getValue());
+            }
+        }
+        layouts.clear();
+        layouts.putAll(rebuilt);
+        if (activeName.equals(actual)) {
+            activeName = wanted;
+        }
+        changed();
+        return null;
+    }
+
     private String findName(String name) {
         if (name == null) {
             return null;

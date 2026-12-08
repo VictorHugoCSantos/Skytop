@@ -19,10 +19,11 @@ import java.util.concurrent.TimeUnit;
 public final class UpdateModule extends Module {
 
     /** Where releases are published. Fixed in code on purpose: it cannot be redirected by editing the config. */
-    public static final String RELEASES_URL = "https://api.github.com/repos/heartbrokxn/skytop/releases/latest";
+    public static final String RELEASES_URL = "https://api.github.com/repos/VictorHugoCSantos/Skytop/releases/latest";
 
     private volatile ReleaseInfo latest;
     private volatile String lastResult = "not checked yet";
+    private volatile boolean lastCheckFailed;
 
     public UpdateModule() {
         super("updates", "Update check", "Tells you when a new Skytop release exists (opt-in, never installs anything).",
@@ -46,16 +47,23 @@ public final class UpdateModule extends Module {
         return lastResult;
     }
 
+    /** True when the last check could not be completed (network or parse problem), false otherwise. */
+    public boolean lastCheckFailed() {
+        return lastCheckFailed;
+    }
+
     public Optional<ReleaseInfo> latest() {
         return Optional.ofNullable(latest);
     }
 
     /** Performs one check. Safe to call from any thread. Returns a one-line result for the player. */
     public String check(boolean notifyIfNewer) {
+        lastCheckFailed = false;
         try {
             String body = ctx().http().getString(RELEASES_URL);
             Optional<ReleaseInfo> info = ReleaseInfo.parse(body);
             if (info.isEmpty()) {
+                lastCheckFailed = true;
                 lastResult = "The release information could not be read.";
                 return lastResult;
             }
@@ -66,15 +74,17 @@ public final class UpdateModule extends Module {
                     ctx().notifications().info("Skytop update", lastResult);
                     ctx().platform().sendClientMessage(PlatformApi.ChatLine.link(
                             "§6[Skytop]§r " + lastResult + " §aClick to open the release page §7(compare the "
-                                    + "SHA-256 with /skytop verify before installing).", info.get().pageUrl(), info.get().pageUrl()));
+                                    + "SHA-256 with the jar check in the Skytop menu (or /skytop verify) before installing).", info.get().pageUrl(), info.get().pageUrl()));
                 }
             } else {
                 lastResult = "You are up to date (" + SkytopCore.VERSION + ").";
             }
         } catch (IOException e) {
+            lastCheckFailed = true;
             lastResult = "Could not reach GitHub.";
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            lastCheckFailed = true;
             lastResult = "Interrupted.";
         }
         return lastResult;

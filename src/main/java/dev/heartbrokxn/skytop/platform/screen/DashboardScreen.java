@@ -1,6 +1,7 @@
 package dev.heartbrokxn.skytop.platform.screen;
 
 import dev.heartbrokxn.skytop.core.SkytopCore;
+import dev.heartbrokxn.skytop.core.actions.Actions;
 import dev.heartbrokxn.skytop.core.module.Category;
 import dev.heartbrokxn.skytop.core.module.Module;
 import net.minecraft.client.Minecraft;
@@ -70,7 +71,7 @@ public final class DashboardScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Item browser"),
                 b -> Minecraft.getInstance().setScreen(new ItemBrowserScreen(core, this))).bounds(left(), by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("All settings"),
-                b -> Minecraft.getInstance().setScreen(new MenuScreen(core))).bounds(left() + bw + 4, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreen(new MenuScreen(core, this))).bounds(left() + bw + 4, by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
                 .bounds(left() + (bw + 4) * 2, by, bw, 20).build());
     }
@@ -239,8 +240,7 @@ public final class DashboardScreen extends Screen {
                     return true;
                 }
                 if (l.kind() == Kind.TOGGLE) {
-                    core.modules().setEnabled(l.key(), !l.on());
-                    core.requestSave();
+                    core.actions().module(l.key(), Actions.ModuleOp.TOGGLE);
                     return true;
                 }
                 return false;

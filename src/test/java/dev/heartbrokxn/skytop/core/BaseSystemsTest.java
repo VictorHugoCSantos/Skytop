@@ -52,7 +52,7 @@ public class BaseSystemsTest {
         assertTrue("nothing is said before joining", p.chat.isEmpty());
         core.events().post(new Events.ConnectionEvent(true, "mc.hypixel.net"));
         assertEquals(2, p.chat.size());
-        assertTrue(p.chat.get(1).clickValue().equals("skytop dashboard"));
+        assertTrue(p.chat.get(1).clickValue().equals("skytop"));
         core.events().post(new Events.ConnectionEvent(true, "mc.hypixel.net"));
         assertEquals("not repeated", 2, p.chat.size());
         core.saveNow();

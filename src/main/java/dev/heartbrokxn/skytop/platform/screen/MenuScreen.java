@@ -1,6 +1,8 @@
 package dev.heartbrokxn.skytop.platform.screen;
 
 import dev.heartbrokxn.skytop.core.SkytopCore;
+import dev.heartbrokxn.skytop.core.actions.ActionResult;
+import dev.heartbrokxn.skytop.core.actions.Actions;
 import dev.heartbrokxn.skytop.core.module.Category;
 import dev.heartbrokxn.skytop.core.module.Module;
 import dev.heartbrokxn.skytop.core.settings.BooleanSetting;
@@ -10,7 +12,6 @@ import dev.heartbrokxn.skytop.core.settings.IntSetting;
 import dev.heartbrokxn.skytop.core.settings.Setting;
 import dev.heartbrokxn.skytop.core.settings.StringListSetting;
 import dev.heartbrokxn.skytop.core.settings.StringSetting;
-import dev.heartbrokxn.skytop.platform.SkytopClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,6 +38,7 @@ public final class MenuScreen extends Screen {
     private record Row(Setting<?> setting, boolean moduleSwitch, String listEntry, int y) {}
 
     private final SkytopCore core;
+    private final Screen parent;
     private Module selected;
     private int moduleScroll;
     private int rowScroll;
@@ -48,9 +50,10 @@ public final class MenuScreen extends Screen {
     private Button applyButton;
     private Button resetModuleButton;
 
-    public MenuScreen(SkytopCore core) {
-        super(Component.literal("Skytop"));
+    public MenuScreen(SkytopCore core, Screen parent) {
+        super(Component.literal("Skytop modules"));
         this.core = core;
+        this.parent = parent;
         List<Module> all = core.modules().all();
         for (Module m : all) {
             if (!m.settings().isEmpty() || !m.isAlwaysOn()) {
@@ -106,7 +109,7 @@ public final class MenuScreen extends Screen {
         resetModuleButton = Button.builder(Component.literal("Reset module"), b -> resetSelected())
                 .bounds(bx + (bw + 4) * 3, by, bw, 20).build();
         this.addRenderableWidget(resetModuleButton);
-        this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
+        this.addRenderableWidget(Button.builder(Component.literal("Back"), b -> this.onClose())
                 .bounds(bx + (bw + 4) * 4, by, bw, 20).build());
 
         int ey = top() + panelH() - 48;
@@ -184,8 +187,9 @@ public final class MenuScreen extends Screen {
         Font f = this.getFont();
         g.fill(0, 0, this.width, this.height, Ui.DIM);
         Ui.panel(g, left(), top(), PANEL_W, panelH());
-        g.text(f, "Skytop " + SkytopCore.VERSION, left() + 8, top() + 8, Ui.ACCENT, true);
-        g.text(f, "by Heartbrokxn", left() + 8 + f.width("Skytop " + SkytopCore.VERSION) + 8, top() + 8, Ui.MUTED, false);
+        g.text(f, "Modules", left() + 8, top() + 8, Ui.ACCENT, true);
+        g.text(f, "Skytop " + SkytopCore.VERSION + " by Heartbrokxn", left() + 8 + f.width("Modules") + 8, top() + 8,
+                Ui.MUTED, false);
         drawModuleList(g, f, mouseX, mouseY);
         g.fill(left() + LIST_W + 6, top() + 22, left() + LIST_W + 7, top() + panelH() - 6, Ui.BORDER);
         drawSettings(g, f, mouseX, mouseY);
@@ -375,12 +379,12 @@ public final class MenuScreen extends Screen {
     private void clickRow(Row r, double mx, int button, boolean shift) {
         status = "";
         if (r.moduleSwitch()) {
-            core.modules().setEnabled(selected.id(), !selected.isEnabled());
+            report(core.actions().module(selected.id(), Actions.ModuleOp.TOGGLE));
             return;
         }
         Setting<?> s = r.setting();
         if (r.listEntry() != null) {
-            ((StringListSetting) s).remove(r.listEntry());
+            report(core.actions().editList(selected.id(), s.key(), false, r.listEntry()));
             return;
         }
         int w = rightW();
@@ -435,49 +439,24 @@ public final class MenuScreen extends Screen {
             return;
         }
         String text = editBox.getValue();
-        if (editing instanceof ColorSetting c) {
-            Integer parsed = ColorSetting.parse(text);
-            if (parsed == null) {
-                fail("Use a color like #FFAA00.");
-            } else {
-                c.set(parsed);
-                ok("Saved.");
-            }
-        } else if (editing instanceof StringSetting s) {
-            if (!s.accepts(text)) {
-                fail("That value is not accepted.");
-            } else {
-                s.set(text);
-                ok("Saved.");
-            }
-        } else if (editing instanceof StringListSetting l) {
-            if (l.add(text)) {
-                editBox.setValue("");
-                ok("Added.");
-            } else {
-                fail("Not added: invalid, duplicate, or the list is full.");
-            }
+        ActionResult result = editing instanceof StringListSetting
+                ? core.actions().editList(selected.id(), editing.key(), true, text)
+                : core.actions().setSetting(selected.id(), editing.key(), text);
+        report(result);
+        if (result.ok() && editing instanceof StringListSetting) {
+            editBox.setValue("");
         }
     }
 
-    private void ok(String message) {
-        status = message;
-        statusColor = Ui.GOOD;
-    }
-
-    private void fail(String message) {
-        status = message;
-        statusColor = Ui.BAD;
+    private void report(ActionResult result) {
+        status = result.message();
+        statusColor = result.ok() ? Ui.GOOD : Ui.BAD;
     }
 
     private void resetSelected() {
-        if (selected == null) {
-            return;
+        if (selected != null) {
+            report(core.actions().resetModuleSettings(selected.id()));
         }
-        for (Setting<?> s : selected.settings()) {
-            s.reset();
-        }
-        ok(selected.name() + " settings reset to defaults.");
     }
 
     @Override
@@ -521,7 +500,7 @@ public final class MenuScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().setScreen(parent);
     }
 
     @Override

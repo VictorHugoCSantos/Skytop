@@ -4,7 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -26,6 +29,15 @@ public final class FlipTracker {
         }
     }
 
+    /** One trade of this session, for the history view. {@code profit} is 0 for purchases. */
+    public record Trade(boolean sale, String item, long quantity, double unitPrice, double profit) {}
+
+    /** What is still held of one item and what it cost on average. */
+    public record Held(String item, long quantity, double averageCost) {}
+
+    /** How many trades of the current session are remembered (older ones are dropped). */
+    public static final int MAX_HISTORY = 30;
+
     private static final class Holding {
         long quantity;
         double totalCost;
@@ -39,6 +51,14 @@ public final class FlipTracker {
     private double sessionProfit;
     private int sessionSales;
     private double allTimeProfit;
+    private final ArrayDeque<Trade> history = new ArrayDeque<>();
+
+    private void remember(Trade trade) {
+        history.addFirst(trade);
+        while (history.size() > MAX_HISTORY) {
+            history.removeLast();
+        }
+    }
 
     private static String key(String item) {
         return item == null ? "" : item.strip().toUpperCase(Locale.ROOT).replace(' ', '_');
@@ -60,6 +80,7 @@ public final class FlipTracker {
         }
         h.quantity += quantity;
         h.totalCost += quantity * unitPrice;
+        remember(new Trade(false, id, quantity, unitPrice, 0));
         return new Result(true, "Bought " + quantity + " " + id, 0);
     }
 
@@ -89,6 +110,7 @@ public final class FlipTracker {
         sessionProfit += profit;
         allTimeProfit += profit;
         sessionSales++;
+        remember(new Trade(true, id, quantity, unitPrice, profit));
         return new Result(true, "Sold " + quantity + " " + id, profit);
     }
 
@@ -138,6 +160,21 @@ public final class FlipTracker {
     public synchronized void resetSession() {
         sessionProfit = 0;
         sessionSales = 0;
+        history.clear();
+    }
+
+    /** Trades of this session, newest first. Not saved to disk: only the totals and what you hold are. */
+    public synchronized List<Trade> recentTrades() {
+        return List.copyOf(history);
+    }
+
+    /** Everything still held, in the order it was bought. */
+    public synchronized List<Held> heldList() {
+        List<Held> out = new ArrayList<>();
+        for (Map.Entry<String, Holding> e : holdings.entrySet()) {
+            out.add(new Held(e.getKey(), e.getValue().quantity, e.getValue().average()));
+        }
+        return out;
     }
 
     public synchronized void resetAll() {

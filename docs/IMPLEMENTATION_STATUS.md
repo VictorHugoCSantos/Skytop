@@ -3,9 +3,9 @@
 Legenda: ✅ implementado e testado aqui (testes JUnit/scan) · 🟡 implementado, **precisa de teste em jogo** · ⬜ não implementado.
 
 ## Verificação feita neste ambiente
-- ✅ `core/`: compila com `-Xlint:all` sem avisos; 98 testes passam (config/migração, cache, banco de itens, busca, árvore, modelo do navegador, Mayor, Fire Sale, gravador de amostras, módulos, integridade, segurança).
+- ✅ `core/`: compila com `-Xlint:all` sem avisos; 136 testes passam (inclui 23 da camada `Actions` e 15 do Profile Viewer) (config/migração, cache, banco de itens, busca, árvore, modelo do navegador, Mayor, Fire Sale, gravador de amostras, módulos, integridade, segurança).
 - ✅ `tools/SecurityScan.java`: passa no código real; detecta arquivos de teste ruins.
-- 🟡 `platform/`: compilado apenas contra **stubs escritos à mão** (assinaturas conferidas num índice das classes reais de 26.2 extraído dos jars do usuário; 121 membros confirmados no índice, 11 assumidos — lista abaixo). Isso prova consistência interna, **não** compatibilidade real.
+- 🟡 `platform/`: compilado apenas contra **stubs escritos à mão** (assinaturas conferidas num índice das classes reais de 26.2 extraído dos jars do usuário; 121 membros confirmados no índice, 11 assumidos, mais as chamadas de renderização do Profile Viewer: existência confirmada no índice, mas **se são `static` e a ordem dos parâmetros float não foi verificada** — lista abaixo). Isso prova consistência interna, **não** compatibilidade real.
 - ⬜ Não foi possível: baixar Minecraft 26.2/Fabric/Loom (proxy), usar JDK 25 (só havia 21), gerar o `.jar`, rodar o jogo. **Nenhum jar foi produzido.**
 
 ## Funcionalidades
@@ -14,11 +14,11 @@ Legenda: ✅ implementado e testado aqui (testes JUnit/scan) · 🟡 implementad
 | Sistema de módulos, isolamento de falhas | ✅ (core) |
 | Config atômica, backups, corrompido, reset | ✅ |
 | Comandos `/skytop ...` | 🟡 |
-| Menu `/skytop gui` (lista, rolagem, ajustes) | 🟡 |
+| Interface central `/skytop`/`/st`: cartões, módulos e ajustes, páginas HUD/Bazaar/Slayer/Diana/Waypoints/Atalhos/Visualizador/Dados/Config/Diagnóstico, diálogo de confirmação | ✅ lógica (`Actions`) · 🟡 telas (nunca vistas em jogo) |
 | Editor de HUD + layouts | ✅ modelo · 🟡 tela |
 | Render de HUD in-game | 🟡 |
 | Atalhos de comando + tela | ✅ lógica · 🟡 tela/tecla |
-| `/pv` e `/skytop pv` | 🟡 |
+| `/pv`, `/skytop pv`, `/st pv` (Profile Viewer em jogo) | 🟡 núcleo testado (15 testes, sem rede); tela e renderização nunca vistas em jogo; sem chamada real à Mojang/Hypixel |
 | Bazaar (API pública) | ✅ parsing/cálculo · 🟡 rede/HUD |
 | Slayer | ✅ lógica · 🟡 detecção por mensagens do chat do Hypixel |
 | Waypoints | ✅ lógica · 🟡 HUD/distância |

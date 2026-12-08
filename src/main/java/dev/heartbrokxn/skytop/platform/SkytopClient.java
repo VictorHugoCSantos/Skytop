@@ -8,7 +8,7 @@ import dev.heartbrokxn.skytop.core.shortcut.ShortcutManager;
 import dev.heartbrokxn.skytop.core.util.Text;
 import dev.heartbrokxn.skytop.platform.command.SkytopCommands;
 import dev.heartbrokxn.skytop.platform.hud.SkytopHud;
-import dev.heartbrokxn.skytop.platform.screen.MenuScreen;
+import dev.heartbrokxn.skytop.platform.screen.HomeScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -109,7 +109,7 @@ public final class SkytopClient implements ClientModInitializer {
             }
             while (menuKey.consumeClick()) {
                 if (client.gui.screen() == null) {
-                    client.setScreen(new MenuScreen(core));
+                    client.setScreen(new HomeScreen(core));
                 }
             }
             pollShortcuts(client);

@@ -14,7 +14,6 @@ import dev.heartbrokxn.skytop.core.hud.HudAnchor;
 import dev.heartbrokxn.skytop.core.hud.HudElementSpec;
 import dev.heartbrokxn.skytop.core.hud.HudElementState;
 import dev.heartbrokxn.skytop.core.module.Category;
-import dev.heartbrokxn.skytop.core.platform.PlatformApi;
 import dev.heartbrokxn.skytop.core.settings.BooleanSetting;
 import dev.heartbrokxn.skytop.core.skyblock.MayorData;
 import dev.heartbrokxn.skytop.core.util.Text;

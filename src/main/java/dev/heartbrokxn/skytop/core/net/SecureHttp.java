@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -18,20 +19,23 @@ import java.util.Set;
  *   <li>HTTPS only; plain HTTP is refused.</li>
  *   <li>Only hosts on the allowlist (see PRIVACY.md); redirects are re-checked and never leave it.</li>
  *   <li>The JDK default TLS configuration is used, so certificate and host name validation stay on.</li>
- *   <li>No cookies, no credentials, no custom headers other than a plain User-Agent.</li>
+ *   <li>No cookies and no Minecraft credentials. The only custom header is the user's own Hypixel API
+ *       key, and only toward api.hypixel.net.</li>
  *   <li>Hard limits on time and response size.</li>
  * </ul>
  */
-public final class SecureHttp implements HttpFetcher {
+public final class SecureHttp implements HttpFetcher, AuthedFetcher {
 
     public static final int MAX_BYTES = 8 * 1024 * 1024;
     /** Absolute ceiling, even when a caller asks for more (the SkyBlock item list is about 4 MB). */
     public static final int HARD_MAX_BYTES = 24 * 1024 * 1024;
-    public static final String USER_AGENT = "Skytop/1.2-beta (+https://github.com/heartbrokxn/skytop)";
+    public static final String HEADER_HOST = "api.hypixel.net";
+    public static final String USER_AGENT = "Skytop/1.2-beta (+https://github.com/VictorHugoCSantos/Skytop)";
 
     /** Hosts Skytop is allowed to contact. Anything else is rejected before a connection is made. */
     public static final Set<String> DEFAULT_ALLOWED_HOSTS = Set.of(
             "api.hypixel.net",
+            "api.mojang.com",
             "api.github.com",
             "github.com",
             "objects.githubusercontent.com",
@@ -95,15 +99,30 @@ public final class SecureHttp implements HttpFetcher {
 
     /** GET with an explicit size limit (never above {@link #HARD_MAX_BYTES}). */
     public byte[] getBytes(String url, int maxBytes) throws IOException, InterruptedException {
+        return fetch(url, maxBytes, Map.of());
+    }
+
+    /**
+     * GET with extra request headers. Headers are only ever sent to {@link #HEADER_HOST}, the host
+     * that issues the personal Hypixel API key, and are dropped on any redirect.
+     */
+    @Override
+    public byte[] fetch(String url, int maxBytes, Map<String, String> headers) throws IOException, InterruptedException {
+        maxBytes = Math.min(Math.max(1, maxBytes), HARD_MAX_BYTES);
         URI uri = URI.create(url);
         for (int hop = 0; hop <= 3; hop++) {
             check(uri);
-            HttpRequest request = HttpRequest.newBuilder(uri)
+            HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
                     .timeout(timeout)
                     .header("User-Agent", USER_AGENT)
-                    .header("Accept", "application/json, application/octet-stream, text/plain")
-                    .GET()
-                    .build();
+                    .header("Accept", "application/json, application/octet-stream, text/plain");
+            if (hop == 0 && !headers.isEmpty()) {
+                if (!HEADER_HOST.equalsIgnoreCase(uri.getHost())) {
+                    throw new BlockedException("Custom headers are only allowed for " + HEADER_HOST);
+                }
+                headers.forEach(builder::header);
+            }
+            HttpRequest request = builder.GET().build();
             HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
             int status = response.statusCode();
             if (status >= 300 && status < 400) {

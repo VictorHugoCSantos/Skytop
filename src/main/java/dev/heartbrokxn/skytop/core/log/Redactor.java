@@ -23,14 +23,33 @@ public final class Redactor {
     private static final Pattern URL_PARAM = Pattern.compile(
             "(?i)([?&](?:key|token|access_token|api_key|apikey|sig|signature|password|session)=)[^&\\s]+");
 
+    private static final java.util.Set<String> SECRETS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private Redactor() {}
+
+    /** Registers an exact secret (the user's Hypixel API key) that must never appear in any log or message. */
+    public static void registerSecret(String secret) {
+        if (secret != null && secret.length() >= 8) {
+            SECRETS.add(secret);
+        }
+    }
+
+    public static void forgetSecret(String secret) {
+        if (secret != null) {
+            SECRETS.remove(secret);
+        }
+    }
 
     /** Returns {@code input} with anything that looks like a credential replaced by {@link #MASK}. */
     public static String redact(String input) {
         if (input == null || input.isEmpty()) {
             return input;
         }
-        String out = BEARER.matcher(input).replaceAll("$1" + MASK);
+        String out = input;
+        for (String secret : SECRETS) {
+            out = out.replace(secret, MASK);
+        }
+        out = BEARER.matcher(out).replaceAll("$1" + MASK);
         out = JWT.matcher(out).replaceAll(Matcher.quoteReplacement(MASK));
         out = KEY_VALUE.matcher(out).replaceAll("$1$2" + MASK);
         out = URL_PARAM.matcher(out).replaceAll("$1" + MASK);
@@ -41,6 +60,11 @@ public final class Redactor {
     public static boolean containsSecret(String input) {
         if (input == null || input.isEmpty()) {
             return false;
+        }
+        for (String secret : SECRETS) {
+            if (input.contains(secret)) {
+                return true;
+            }
         }
         return BEARER.matcher(input).find()
                 || JWT.matcher(input).find()

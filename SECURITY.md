@@ -25,6 +25,7 @@ Abra um security advisory privado no repositório GitHub (aba Security). Não pu
 - Novos endpoints, todos públicos, sem chave e somente HTTPS na lista de hosts permitidos (api.hypixel.net): itens, eleição, Fire Sales.
 - Cada recurso baixado tem limite de tamanho (itens 16 MB, demais 256–512 KB; teto absoluto 24 MB) e é analisado **antes** de ser salvo no cache; resposta inválida nunca substitui a última boa.
 - O cache guarda SHA-256 e tamanho de cada arquivo; arquivo adulterado/corrompido é descartado.
-- Nenhuma chave de API é pedida, lida ou guardada. Se você colou uma chave em algum lugar, gere outra.
+- Profile Viewer (`/pv`): usa a **sua própria** chave do Hypixel, guardada em arquivo separado (`hypixel-api-key.txt`, fora do config e dos backups), enviada só como cabeçalho para api.hypixel.net e mascarada pelo `Redactor`. Skytop não lê token de sessão do Minecraft e não envia nada a servidores de terceiros do Skytop. O host api.mojang.com é usado só para converter nome em UUID. Veja `docs/PROFILE_VIEWER.md`.
+- Se você colou uma chave de API em algum lugar (chat, issue, commit), gere outra.
 - O gravador de amostras do Bazaar é local, limitado e desligado por padrão (veja PRIVACY.md).
 - Nada novo lê tokens, sessão ou arquivos fora de `config/skytop/`.

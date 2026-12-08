@@ -2,6 +2,7 @@ package dev.heartbrokxn.skytop.platform.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.heartbrokxn.skytop.core.SkytopCore;
+import dev.heartbrokxn.skytop.core.actions.ActionResult;
 import dev.heartbrokxn.skytop.core.shortcut.ShortcutManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -91,9 +92,9 @@ public final class ShortcutScreen extends Screen {
     }
 
     private void add() {
-        String error = core.shortcuts().add(nameBox.getValue(), commandBox.getValue(), pendingKey);
-        if (error != null) {
-            message = error;
+        ActionResult result = core.actions().shortcutAdd(nameBox.getValue(), commandBox.getValue(), pendingKey);
+        if (!result.ok()) {
+            message = result.message();
             messageColor = Ui.BAD;
             return;
         }
@@ -158,9 +159,9 @@ public final class ShortcutScreen extends Screen {
             boolean onRemove = event.x() >= left() + PANEL_W - 60 && event.x() < left() + PANEL_W - 4
                     && event.y() >= y && event.y() < y + ROW_H && event.y() < listBottom();
             if (onRemove) {
-                core.shortcuts().remove(s.label());
-                message = "Removed '" + s.label() + "'.";
-                messageColor = Ui.MUTED;
+                ActionResult removed = core.actions().shortcutRemove(s.label());
+                message = removed.ok() ? "Removed '" + s.label() + "'." : removed.message();
+                messageColor = removed.ok() ? Ui.MUTED : Ui.BAD;
                 return true;
             }
             y += ROW_H;

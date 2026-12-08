@@ -70,6 +70,18 @@ final class Ui {
         return px >= x && px < x + w && py >= y && py < y + h;
     }
 
+    /** {@code s} cut to fit {@code maxWidth} pixels, with "..." when something was removed. */
+    static String trim(net.minecraft.client.gui.Font f, String s, int maxWidth) {
+        if (f.width(s) <= maxWidth) {
+            return s;
+        }
+        String t = s;
+        while (t.length() > 1 && f.width(t + "...") > maxWidth) {
+            t = t.substring(0, t.length() - 1);
+        }
+        return t + "...";
+    }
+
     /** Small tooltip box with lines of text, kept inside the screen. */
     static void tooltip(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, java.util.List<String> lines,
                         int mouseX, int mouseY, int screenW, int screenH) {

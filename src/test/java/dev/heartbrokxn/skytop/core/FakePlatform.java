@@ -16,6 +16,22 @@ public final class FakePlatform implements PlatformApi {
     public final List<String> commands = new ArrayList<>();
     public Optional<InventoryUsage> inventory = Optional.empty();
     public java.util.List<String> hotbar = java.util.List.of();
+    public final List<String> opened = new ArrayList<>();
+    public boolean canOpenUrl = true;
+    public Optional<java.nio.file.Path> jar = Optional.empty();
+
+    @Override
+    public boolean openUrl(String httpsUrl) {
+        if (canOpenUrl) {
+            opened.add(httpsUrl);
+        }
+        return canOpenUrl;
+    }
+
+    @Override
+    public Optional<java.nio.file.Path> modJarPath() {
+        return jar;
+    }
 
     @Override
     public java.util.List<String> hotbarItemNames() {

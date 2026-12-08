@@ -66,6 +66,19 @@ public interface PlatformApi {
      */
     boolean commandExists(String root);
 
+    /**
+     * Opens an https page in the player's browser. Returns false when the platform cannot or when the
+     * address is not an https address. Only the profile viewer uses this, with addresses built by Skytop.
+     */
+    default boolean openUrl(String httpsUrl) {
+        return false;
+    }
+
+    /** The jar Skytop is running from, when it runs from a file (not from a development environment). */
+    default Optional<java.nio.file.Path> modJarPath() {
+        return Optional.empty();
+    }
+
     default long nowMillis() {
         return System.currentTimeMillis();
     }
