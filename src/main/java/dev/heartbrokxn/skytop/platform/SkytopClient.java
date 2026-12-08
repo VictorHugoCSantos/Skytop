@@ -105,11 +105,11 @@ public final class SkytopClient implements ClientModInitializer {
             Supplier<Screen> pending = pendingScreen;
             if (pending != null) {
                 pendingScreen = null;
-                client.setScreen(pending.get());
+                client.setScreenAndShow(pending.get());
             }
             while (menuKey.consumeClick()) {
                 if (client.gui.screen() == null) {
-                    client.setScreen(new HomeScreen(core));
+                    client.setScreenAndShow(new HomeScreen(core));
                 }
             }
             pollShortcuts(client);

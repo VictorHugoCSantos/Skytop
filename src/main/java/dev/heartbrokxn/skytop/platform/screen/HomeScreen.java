@@ -202,7 +202,7 @@ public final class HomeScreen extends Screen {
         for (int i = 0; i < cards.size(); i++) {
             int cy = bodyTop() - scroll + welcome + (i / COLS) * (CARD_H + GAP);
             if (Ui.inside(mx, my, cardX(i), cy, cardW(), CARD_H)) {
-                Minecraft.getInstance().setScreen(cards.get(i).target().apply(this));
+                Minecraft.getInstance().setScreenAndShow(cards.get(i).target().apply(this));
                 return true;
             }
         }
@@ -218,7 +218,7 @@ public final class HomeScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().setScreenAndShow(null);
     }
 
     @Override

@@ -64,11 +64,11 @@ public final class HudEditorScreen extends Screen {
         x = addButton(">", x, y, 20, b -> cycleLayout(1));
         x = addButton("Delete", x, y, 46, b -> {
             String name = core.layouts().activeName();
-            Minecraft.getInstance().setScreen(new ConfirmScreen(this, "Delete layout '" + name + "'?",
+            Minecraft.getInstance().setScreenAndShow(new ConfirmScreen(this, "Delete layout '" + name + "'?",
                     "The layout and the positions saved in it are removed.", "Delete",
                     () -> report(core.actions().hudDelete(name))));
         });
-        x = addButton("Reset layout", x, y, 72, b -> Minecraft.getInstance().setScreen(new ConfirmScreen(this,
+        x = addButton("Reset layout", x, y, 72, b -> Minecraft.getInstance().setScreenAndShow(new ConfirmScreen(this,
                 "Reset the active layout?", "Every element goes back to its default position, size and visibility.",
                 "Reset", () -> report(core.actions().hudResetLayout()))));
         newLayoutName = new EditBox(f, x + 4, y, 84, 20, Component.literal("Layout name"));
@@ -402,7 +402,7 @@ public final class HudEditorScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().setScreenAndShow(parent);
     }
 
     @Override

@@ -220,7 +220,7 @@ public final class ShortcutScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().setScreenAndShow(parent);
     }
 
     @Override

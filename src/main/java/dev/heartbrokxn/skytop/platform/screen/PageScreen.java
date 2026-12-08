@@ -176,11 +176,11 @@ abstract class PageScreen extends Screen {
     }
 
     protected final void confirm(String question, String detail, String yesLabel, Runnable onYes) {
-        Minecraft.getInstance().setScreen(new ConfirmScreen(this, question, detail, yesLabel, onYes));
+        Minecraft.getInstance().setScreenAndShow(new ConfirmScreen(this, question, detail, yesLabel, onYes));
     }
 
     protected final void open(Screen next) {
-        Minecraft.getInstance().setScreen(next);
+        Minecraft.getInstance().setScreenAndShow(next);
     }
 
     /** Memoizes something expensive (disk listing, report building) for a second. */
@@ -449,7 +449,7 @@ abstract class PageScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().setScreenAndShow(parent);
     }
 
     @Override

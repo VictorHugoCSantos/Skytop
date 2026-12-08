@@ -54,7 +54,7 @@ final class ConfirmScreen extends Screen {
         int y = top() + panelH() - 28;
         int bw = (W - 24 - 6) / 2;
         this.addRenderableWidget(Button.builder(Component.literal(yesLabel), b -> {
-            Minecraft.getInstance().setScreen(back);
+            Minecraft.getInstance().setScreenAndShow(back);
             onYes.run();
         }).bounds(left() + 12, y, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> this.onClose())
@@ -82,7 +82,7 @@ final class ConfirmScreen extends Screen {
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().setScreen(back);
+        Minecraft.getInstance().setScreenAndShow(back);
     }
 
     @Override

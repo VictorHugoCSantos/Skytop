@@ -101,11 +101,11 @@ public final class MenuScreen extends Screen {
         int bx = left();
         int bw = (PANEL_W - 16) / 5;
         this.addRenderableWidget(Button.builder(Component.literal("Dashboard"),
-                b -> Minecraft.getInstance().setScreen(new DashboardScreen(core, this))).bounds(bx, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreenAndShow(new DashboardScreen(core, this))).bounds(bx, by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("HUD editor"),
-                b -> Minecraft.getInstance().setScreen(new HudEditorScreen(core, this))).bounds(bx + bw + 4, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(core, this))).bounds(bx + bw + 4, by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Shortcuts"),
-                b -> Minecraft.getInstance().setScreen(new ShortcutScreen(core, this))).bounds(bx + (bw + 4) * 2, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreenAndShow(new ShortcutScreen(core, this))).bounds(bx + (bw + 4) * 2, by, bw, 20).build());
         resetModuleButton = Button.builder(Component.literal("Reset module"), b -> resetSelected())
                 .bounds(bx + (bw + 4) * 3, by, bw, 20).build();
         this.addRenderableWidget(resetModuleButton);
@@ -500,7 +500,7 @@ public final class MenuScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().setScreenAndShow(parent);
     }
 
     @Override

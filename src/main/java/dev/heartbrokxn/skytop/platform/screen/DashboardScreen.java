@@ -69,9 +69,9 @@ public final class DashboardScreen extends Screen {
         int by = top() + panelH() + 4;
         int bw = (PANEL_W - 8) / 3;
         this.addRenderableWidget(Button.builder(Component.literal("Item browser"),
-                b -> Minecraft.getInstance().setScreen(new ItemBrowserScreen(core, this))).bounds(left(), by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreenAndShow(new ItemBrowserScreen(core, this))).bounds(left(), by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("All settings"),
-                b -> Minecraft.getInstance().setScreen(new MenuScreen(core, this))).bounds(left() + bw + 4, by, bw, 20).build());
+                b -> Minecraft.getInstance().setScreenAndShow(new MenuScreen(core, this))).bounds(left() + bw + 4, by, bw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
                 .bounds(left() + (bw + 4) * 2, by, bw, 20).build());
     }
@@ -259,7 +259,7 @@ public final class DashboardScreen extends Screen {
     @Override
     public void onClose() {
         core.saveNow();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().setScreenAndShow(parent);
     }
 
     @Override
